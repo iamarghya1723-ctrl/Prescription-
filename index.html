@@ -37,6 +37,8 @@ label{display:block;font-size:.86rem;color:var(--mute)}
 .body li{margin-bottom:8px;white-space:pre-line}
 .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px}
 @media print{nav,h1,#msg,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}#paper{margin:0;padding:0}.body{min-height:700px}}
+.head>div{flex:1;font-size:.82rem}.head>div+div{text-align:right}.head strong{font-size:1.25rem;color:#0b6470}
+.chm{white-space:pre-line;text-align:center;font-size:.82rem;border-top:2px solid #0b6470;margin-top:12px;padding-top:6px}
 </style>
 </head>
 <body>
@@ -82,7 +84,8 @@ label{display:block;font-size:.86rem;color:var(--mute)}
 </section>
 
 <section id="doc" hidden>
-<label>নাম, ডিগ্রি, পদবি, BMDC রেজি. (প্রতিটি আলাদা লাইনে)<textarea id="dinfo" rows="6"></textarea></label>
+<label>বাংলায় নাম ও যোগ্যতা (প্রথম লাইনে নাম)<textarea id="dinfo" rows="7"></textarea></label>
+<label>ইংরেজিতে নাম, যোগ্যতা, BMDC রেজি.<textarea id="den" rows="7"></textarea></label>
 <label>চেম্বারের ঠিকানা, সময়, সিরিয়াল নম্বর<textarea id="chamber" rows="3"></textarea></label>
 <p><button class="main" id="dsave" disabled>তথ্য সংরক্ষণ করুন</button></p>
 </section>
@@ -132,7 +135,7 @@ if(!hit.length)box.append(el('p','কোনো প্রেসক্রিপশ
 $('q').oninput=list;
 
 function show(r){current=r;const P=$('paper');P.textContent='';
-const h=el('div',null,'head');h.append(el('div',r.doctor||''),el('div',r.chamber||''));
+const h=el('div',null,'head');for(const t of [r.doctor||doctor.info,r.docEn||doctor.en]){const d=el('div'),[n,...more]=String(t||'').split('\n');d.append(el('strong',n),el('div',more.join('\n')));h.append(d)}
 const pt=el('div',null,'pt');[['Name',r.name],['Age',r.age],['Sex',r.sex],['Weight',r.weight&&r.weight+' kg'],['ID',r.pid],['Phone',r.phone],['Date',r.date]].forEach(([k,v])=>v&&pt.append(el('span',k+': '+v)));
 const body=el('div',null,'body'),L=el('div'),R=el('div');
 for(const[k,t]of[['cc','Chief Complaint'],['hx','History'],['oe','On Examination'],['dx','Diagnosis'],['ix','Investigation']])if(r[k])L.append(el('b',t),el('div',r[k]));
@@ -142,7 +145,7 @@ body.append(L,R);
 const ft=el('div',null,'foot'),qr=el('div');
 if(window.qrcode){const c=qrcode(0,'M');c.addData(r.pid);c.make();qr.innerHTML=c.createImgTag(3,6)}
 qr.append(el('div',r.pid));ft.append(qr,el('div','_______________\nস্বাক্ষর'));ft.lastChild.style.whiteSpace='pre-line';
-P.append(h,pt,body,ft);tab('view');window.scrollTo(0,0)}
+P.append(h,pt,body,ft,el('div',r.chamber||doctor.chamber||'','chm'));tab('view');window.scrollTo(0,0)}
 $('back').onclick=()=>tab('find');
 $('again').onclick=()=>{fill(current);tab('write');say('আগের প্রেসক্রিপশন কপি হয়েছে। প্রয়োজনমতো বদলে সংরক্ষণ করুন।')};
 
@@ -151,19 +154,19 @@ r.meds=[...document.querySelectorAll('.med')].map(d=>Object.fromEntries([...d.qu
 if(!r.name||!r.meds.length)return say('রোগীর নাম ও অন্তত একটি ওষুধ লিখুন।');
 const now=new Date();
 r.pid=r.pid||'P'+String(now.getFullYear()).slice(2)+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
-Object.assign(r,{type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',chamber:doctor.chamber||''});
+Object.assign(r,{type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',docEn:doctor.en||'',chamber:doctor.chamber||''});
 $('save').disabled=true;
 try{await store.put('rx'+r.at,r);fill({});show(r);say('সংরক্ষিত হয়েছে।')}
 catch(e){say('সংরক্ষণ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')}
 $('save').disabled=false};
 
-$('dsave').onclick=async()=>{const d={type:'doctor',info:$('dinfo').value,chamber:$('chamber').value};
+$('dsave').onclick=async()=>{const d={type:'doctor',info:$('dinfo').value,en:$('den').value,chamber:$('chamber').value};
 try{await store.put('doctor',d);say('ডাক্তারের তথ্য সংরক্ষিত হয়েছে।')}catch(e){say('সংরক্ষণ হয়নি। আবার চেষ্টা করুন।')}};
 
 let first=true;
 function loaded(items){rx=items.filter(i=>i.type==='rx').sort((a,b)=>b.at-a.at);
 doctor=items.find(i=>i.type==='doctor')||{};
-if(first){first=false;$('dinfo').value=doctor.info||'';$('chamber').value=doctor.chamber||'';say(doctor.info?'':'শুরুতে "ডাক্তার" ট্যাবে আপনার তথ্য দিন।');$('save').disabled=$('dsave').disabled=false}
+if(first){first=false;$('dinfo').value=doctor.info||'';$('den').value=doctor.en||'';$('chamber').value=doctor.chamber||'';say(doctor.info?'':'শুরুতে "ডাক্তার" ট্যাবে আপনার তথ্য দিন।');$('save').disabled=$('dsave').disabled=false}
 if(!$('find').hidden)list()}
 
 fill({});
