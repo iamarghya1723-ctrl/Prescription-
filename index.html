@@ -77,7 +77,7 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 <label>বয়স<input id="age"></label>
 <label>লিঙ্গ<select id="sex"><option>মহিলা</option><option>পুরুষ</option><option>অন্যান্য</option></select></label>
 <label>ওজন (kg)<input id="weight" inputmode="decimal"></label>
-<label>রোগীর আইডি (নতুন হলে ফাঁকা রাখুন)<input id="pid"></label>
+<label>রোগীর আইডি (নতুন হলে ফাঁকা রাখুন, নিজে তৈরি হবে)<input id="pid"></label>
 </div>
 <div id="matches"></div>
 <div class="g">
@@ -110,7 +110,7 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 </section>
 
 <section id="view" hidden>
-<p class="noprint"><button id="back">ফিরে যান</button> <button id="again" class="main">এটি থেকে নতুন প্রেসক্রিপশন</button><br><button id="pr" onclick="print()">প্রিন্ট / PDF</button></p>
+<p class="noprint"><button id="back">ফিরে যান</button> <button id="again" class="main">এটি থেকে নতুন প্রেসক্রিপশন</button><br><button id="pr" onclick="print()">প্রিন্ট / PDF</button> <button id="del" style="color:#c0392b">ডিলিট করুন</button></p>
 <div id="paper"></div>
 </section>
 </div>
@@ -195,21 +195,33 @@ body.append(L,R);
 const ft=el('div',null,'foot'),qr=el('div');
 if(window.qrcode){const c=qrcode(0,'M');c.addData(r.pid);c.make();qr.innerHTML=c.createImgTag(3,6)}
 qr.append(el('div',r.pid));ft.append(qr,el('div','_______________\nস্বাক্ষর'));ft.lastChild.style.whiteSpace='pre-line';
-if(r.draft)P.append(el('h2','খসড়া: এখনো ইস্যু হয়নি'));$('again').hidden=!!r.draft;$('pr').hidden=!!r.draft;P.append(h,pt,body,ft,el('div',r.chamber||doctor.chamber||'','chm'));tab('view');window.scrollTo(0,0)}
+if(r.draft)P.append(el('h2','খসড়া: এখনো ইস্যু হয়নি'));$('again').hidden=!!r.draft;$('pr').hidden=!!r.draft;$('del').hidden=!!r.draft;P.append(h,pt,body,ft,el('div',r.chamber||doctor.chamber||'','chm'));tab('view');window.scrollTo(0,0)}
+$('del').onclick=async()=>{const r=current;if(!confirm(r.name+' ('+r.pid+') এর '+r.date+' তারিখের প্রেসক্রিপশনটি স্থায়ীভাবে ডিলিট করবেন?'))return;
+try{if(seriesNo(r.pid)>=0)await store.put('seq',{type:'seq',n:nextNo()});await store.del('rx'+r.at);tab('find');say('প্রেসক্রিপশনটি ডিলিট হয়েছে।')}
+catch(e){say('ডিলিট হয়নি। আবার চেষ্টা করুন।')}};
 $('back').onclick=()=>tab(current.draft?'write':'find');
 $('again').onclick=()=>{fill(current);tab('write');say('আগের প্রেসক্রিপশন কপি হয়েছে। প্রয়োজনমতো বদলে সংরক্ষণ করুন।')};
 
+// রোগীর আইডি: AA + নামের ১ম অক্ষর + বয়স - ফোনের শেষ ৫ ডিজিট
+function seriesNo(pid){const m=String(pid).match(/^([A-Z]{2,3})[^\d-]\d+-\d{5}(-\d+)?$/);if(!m)return-1;
+const v=[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-65,0);return m[1].length===3?676+v:v}
+function seriesCode(n){const len=n<676?2:3;let v=n<676?n:n-676,t='';for(let i=0;i<len;i++){t=String.fromCharCode(65+v%26)+t;v=Math.floor(v/26)}return t}
+function makeId(r,n){const name=r.name.replace(/^((mrs?|ms|mst|md|dr)\b\.?|মোছাঃ|মোঃ|ডাঃ)\s*/gi,'').trim()||r.name;
+const base=seriesCode(Math.floor(n/10000))+[...name][0].toUpperCase()+parseInt(norm(r.age),10)+'-'+phoneKey(r.phone).slice(-5);
+let id=base;for(let k=2;rx.some(x=>x.pid===id);k++)id=base+'-'+k;return id}
+let seqSaved=0;
+const nextNo=()=>Math.max(seqSaved,new Set(rx.filter(r=>seriesNo(r.pid)>=0).map(r=>r.pid)).size);
 function collect(){const r={};F.forEach(k=>r[k]=$(k).value.trim());
 r.meds=[...document.querySelectorAll('.med')].map(d=>Object.fromEntries([...d.querySelectorAll('input')].map(i=>[i.dataset.k,i.value.trim()]))).filter(m=>m.n);return r}
 $('prev').onclick=()=>{const r=collect();if(!r.name||!r.meds.length)return say('রোগীর নাম ও অন্তত একটি ওষুধ লিখুন।');
 r.pid=r.pid||'DRAFT';r.date=new Date().toLocaleDateString('en-GB');r.draft=true;show(r)};
 $('save').onclick=async()=>{const r=collect();
 if(!r.name||!r.meds.length)return say('রোগীর নাম ও অন্তত একটি ওষুধ লিখুন।');
-const now=new Date();
-r.pid=r.pid||'P'+String(now.getFullYear()).slice(2)+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
+const now=new Date();let used=null;
+if(!r.pid){if(!parseInt(norm(r.age),10)||phoneKey(r.phone).length<5)return say('নতুন রোগীর আইডির জন্য বয়স ও মোবাইল নম্বর লিখুন।');used=nextNo();r.pid=makeId(r,used)}
 Object.assign(r,{type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',docEn:doctor.en||'',chamber:doctor.chamber||''});
 $('save').disabled=true;
-try{await store.put('rx'+r.at,r);fill({});show(r);say('সংরক্ষিত হয়েছে।')}
+try{await store.put('rx'+r.at,r);if(used!==null)await store.put('seq',{type:'seq',n:used+1}).catch(()=>{});fill({});show(r);say('সংরক্ষিত হয়েছে।')}
 catch(e){say('সংরক্ষণ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')}
 $('save').disabled=false};
 
@@ -219,6 +231,7 @@ try{await store.put('doctor',d);say('ডাক্তারের তথ্য �
 let first=true;
 function loaded(items){rx=items.filter(i=>i.type==='rx').sort((a,b)=>b.at-a.at);
 doctor=items.find(i=>i.type==='doctor')||{};
+seqSaved=(items.find(i=>i.type==='seq')||{}).n||0;
 if(first){first=false;$('dinfo').value=doctor.info||'';$('den').value=doctor.en||'';$('chamber').value=doctor.chamber||'';say(doctor.info?'':'শুরুতে "ডাক্তার" ট্যাবে আপনার তথ্য দিন।');$('save').disabled=$('dsave').disabled=false}
 home();if(!$('find').hidden)list()}
 
@@ -242,13 +255,14 @@ signOut:async()=>{const t=await token();if(t)await call('/auth/v1/logout',{metho
 getSession:async()=>({data:{session:await token()}})},
 from:table=>({
 select:col=>({order:o=>({range:async(a,b)=>call(`/rest/v1/${table}?select=${col}&order=${o}&offset=${a}&limit=${b-a+1}`,{},await token())})}),
+remove:async id=>call('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),{method:'DELETE'},await token()),
 upsert:async row=>call('/rest/v1/'+table,{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(row)},await token())})}}
 async function start(sb){
 const all=[];
 for(let from=0;;from+=1000){const{data,error}=await sb.from('records').select('data').order('id').range(from,from+999);
 if(error)return say('ডেটা লোড হয়নি: '+error.message);all.push(...data.map(x=>x.data));if(data.length<1000)break}
-const items=new Map(all.map(d=>[d.type==='doctor'?'doctor':'rx'+d.at,d]));
-store={put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error)throw error;items.set(id,v);loaded([...items.values()])}};
+const items=new Map(all.map(d=>[d.type==='rx'?'rx'+d.at:d.type,d]));
+store={del:async id=>{const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);loaded([...items.values()])},put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error)throw error;items.set(id,v);loaded([...items.values()])}};
 $('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');loaded([...items.values()])}
 {const sb=makeClient(SUPABASE_URL,SUPABASE_KEY);
 $('in').onclick=async()=>{say('লগইন হচ্ছে…');const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)return say('লগইন হয়নি: '+error.message);start(sb)};
