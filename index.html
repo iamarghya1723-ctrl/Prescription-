@@ -65,6 +65,7 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 <div class="stats"><div style="--c:#14b8a6">Total patients<strong id="s1">0</strong></div><div style="--c:#4c7ddb">Today's Rx<strong id="s2">0</strong></div><div style="--c:#e0a526">Total prescriptions<strong id="s3">0</strong></div><div style="--c:#e0607a">Follow-up advised<strong id="s4">0</strong></div></div>
 <div class="stats"><div style="--c:#14b8a6">আজকের আয় (৳)<strong id="f1">0</strong></div><div style="--c:#4c7ddb">এ মাসের আয় (৳)<strong id="f2">0</strong></div></div>
 <div class="cols"><div class="card"><h2>Recent prescriptions</h2><div id="recent"></div></div>
+<div class="card"><h2>মাসিক রিপোর্ট</h2><input type="month" id="month"><div id="rep"></div></div>
 <div class="card"><h2>Quick actions</h2><button class="act" data-go="write">✚ New prescription</button><button class="act" data-go="find">◎ Find patient</button><button class="act" data-go="scan">▦ Scan QR code</button></div></div>
 </section>
 <section id="lib" hidden><div class="card"><h2>Find a medicine</h2><div class="g"><label>ব্র্যান্ড নাম ও শক্তি<input id="dn"></label><label>জেনেরিক<input id="dg"></label><label>মাত্রা<input id="dd"></label><label>কতদিন<input id="dt"></label><label>নির্দেশনা<input id="di"></label></div><p><button class="main" id="dadd">তালিকায় রাখুন</button></p><input id="mq" placeholder="Type medicine name…"><div id="mlist"></div></div></section>
@@ -96,6 +97,7 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 <button id="add">+ ওষুধ যোগ করুন</button>
 <div class="g" style="margin-top:10px">
 <label>বিশেষ উপদেশ<textarea id="advice" rows="2"></textarea></label>
+<label>প্রিন্টের ভাষা<select id="lang"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
 <label>ফি (টাকা, প্রিন্টে আসবে না)<input id="fee" inputmode="numeric"></label>
 <label>ফলো-আপ<input id="follow" placeholder="যেমন: ৩ মাস পর দেখা করবেন"></label>
 </div>
@@ -116,7 +118,7 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 </section>
 
 <section id="view" hidden>
-<p class="noprint"><button id="back">ফিরে যান</button> <button id="again" class="main">এটি থেকে নতুন প্রেসক্রিপশন</button><br><button id="pr" onclick="print()">প্রিন্ট / PDF</button> <button id="del" style="color:#c0392b">ডিলিট করুন</button></p>
+<p class="noprint"><button id="back">ফিরে যান</button> <button id="again" class="main">এটি থেকে নতুন প্রেসক্রিপশন</button><br><button id="fix">সংশোধন করুন</button> <button id="pr" onclick="print()">প্রিন্ট / PDF</button> <button id="del" style="color:#c0392b">ডিলিট করুন</button></p>
 <div id="paper"></div>
 </section>
 </div>
@@ -127,7 +129,7 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 const SUPABASE_URL="https://hzftcbcdklpgnnvrzqht.supabase.co";
 const SUPABASE_KEY="sb_publishable_nZN3v8lbraSXgb68io_fEA_F8jnE3tX";
 const $=id=>document.getElementById(id);
-const F=['phone','name','age','sex','weight','pid','cc','hx','oe','dx','ix','advice','follow','fee'];
+const F=['phone','name','age','sex','weight','pid','cc','hx','oe','dx','ix','advice','follow','fee','lang'];
 let drugs=[],rx=[],doctor={},store=null,current=null;
 const say=t=>$('msg').textContent=t;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -147,7 +149,8 @@ const sc=el('div');for(const[k,list]of[['d',['১+০+১','১+১+১','১+�
 const x=el('button','বাদ দিন');x.onclick=()=>d.remove();d.append(g,sc,x);$('meds').append(d)}
 $('add').onclick=()=>addMed();
 
-function fill(r,keepClinical){for(const k of F)if(!keepClinical||['phone','name','age','sex','weight','pid'].includes(k))$(k).value=r[k]||(k==='sex'?'মহিলা':'');
+let editing=null;
+function fill(r,keepClinical){if(!keepClinical)editing=null;for(const k of F)if(!keepClinical||['phone','name','age','sex','weight','pid'].includes(k))$(k).value=r[k]||({sex:'মহিলা',lang:'bn'}[k]||'');
 if(!keepClinical){$('meds').textContent='';(r.meds&&r.meds.length?r.meds:[{}]).forEach(addMed)}$('matches').textContent=''}
 $('clear').onclick=()=>fill({});
 
@@ -162,7 +165,7 @@ const by=new Map();for(const r of hit)by.set(r.pid,[...(by.get(r.pid)||[]),r]);
 for(const[pid,a]of[...by].slice(0,50)){const x=a[0],c=el('div',null,'card');
 c.append(el('div',x.name.replace(/^(mrs?|ms)\.?\s+/i,'').slice(0,2).toUpperCase(),'av'),el('h2',x.name),el('div',['ID '+pid,x.sex,x.age&&x.age+' years',x.phone].filter(Boolean).join(' • ')));
 for(const d of new Set(a.flatMap(r=>(r.dx||'').split(/[\n;,]/).map(t=>t.trim()).filter(Boolean))))c.append(el('span',d,'chip'));
-a.forEach(r=>c.append(rxRow(r,r.date+' • Prescription issued')));box.append(c)}
+a.forEach(r=>c.append(rxRow(r,r.date+(r.replaced?' • পুরনো সংস্করণ':r.ver?' • সংশোধিত (v'+r.ver+')':' • Prescription issued'))));box.append(c)}
 if(!hit.length)box.append(el('p','কোনো রোগী পাওয়া যায়নি।'))}
 function medList(){const q=norm($('mq').value),box=$('mlist');box.textContent='';const m=new Map();for(const x of drugs)m.set(x.n,x);
 for(const r of rx)for(const x of r.meds)if(!m.has(x.n))m.set(x.n,x);
@@ -174,7 +177,7 @@ if(!box.children.length)box.append(el('p','প্রেসক্রিপশন 
 $('mq').oninput=medList;
 $('dadd').onclick=async()=>{const x={type:'drug',id:'drug'+Date.now()};for(const k of 'ngdti')x[k]=$('d'+k).value.trim();if(!x.n)return say('ওষুধের নাম লিখুন।');
 try{await store.put(x.id,x);for(const k of 'ngdti')$('d'+k).value='';medList();say('তালিকায় যোগ হয়েছে।')}catch(e){say('সংরক্ষণ হয়নি।')}};
-function timeline(){const box=$('tl');box.textContent='';for(const r of rx.slice(0,60)){const d=el('div',null,'tl');d.append(el('span',r.date,'chip'),rxRow(r,r.name+(r.dx?' • '+r.dx:'')));box.append(d)}
+function timeline(){const box=$('tl');box.textContent='';for(const r of rx.slice(0,60)){const d=el('div',null,'tl');d.append(el('span',r.date,'chip'),rxRow(r,r.name+(r.dx?' • '+r.dx:'')+(r.replaced?' • পুরনো সংস্করণ':'')));box.append(d)}
 if(!rx.length)box.textContent='এখনো কোনো তথ্য নেই।'}
 let stream=null;
 function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true}
@@ -187,35 +190,45 @@ const det=new BarcodeDetector({formats:['qr_code']}),mine=stream;
 const loop=async()=>{if(stream!==mine)return;const f=await det.detect(v).catch(()=>[]);if(f[0])return openId(f[0].rawValue);setTimeout(loop,300)};loop()}
 catch(e){say('ক্যামেরা চালু হয়নি। ক্যামেরার অনুমতি দিন।')}};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
-function home(){const t=new Date().toLocaleDateString('en-GB');$('today').textContent=t;
+function report(){if(!$('month').value){const n=new Date();$('month').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')}
+const ym=r=>r.date.slice(6)+'-'+r.date.slice(3,5),m=$('month').value,live=rx.filter(r=>!r.replaced),a=live.filter(r=>ym(r)===m),ids=new Set(a.map(r=>r.pid));
+const back=[...ids].filter(id=>live.some(r=>r.pid===id&&ym(r)<m)).length;
+const top=list=>{const c=new Map();for(const x of list)c.set(x,(c.get(x)||0)+1);return[...c].sort((p,q)=>q[1]-p[1]).slice(0,5).map(([k,v])=>k+' ('+v+')').join(', ')||'নেই'};
+const box=$('rep');box.textContent='';for(const[k,v]of[['প্রেসক্রিপশন',a.length],['রোগী',ids.size],['নতুন রোগী',ids.size-back],['আগের রোগী',back],['আয় (৳)',a.reduce((n,r)=>n+(Number(norm(r.fee).replace(/,/g,''))||0),0)],['বেশি দেখা রোগ',top(a.flatMap(r=>(r.dx||'').split(/[\n;,]/).map(t=>t.trim()).filter(Boolean)))],['বেশি লেখা ওষুধ',top(a.flatMap(r=>r.meds.map(x=>x.n)))]]){const d=el('div',null,'row');d.append(el('span',k),el('strong',String(v)));box.append(d)}}
+$('month').onchange=report;
+function home(){const live=rx.filter(r=>!r.replaced);const t=new Date().toLocaleDateString('en-GB');$('today').textContent=t;
 $('hello').textContent=(doctor.info||'স্বাগতম').split('\n')[0];
-$('s1').textContent=new Set(rx.map(r=>r.pid)).size;$('s2').textContent=rx.filter(r=>r.date===t).length;$('s3').textContent=rx.length;const sum=a=>a.reduce((n,r)=>n+(Number(norm(r.fee).replace(/,/g,''))||0),0);
-$('f1').textContent=sum(rx.filter(r=>r.date===t));$('f2').textContent=sum(rx.filter(r=>r.date.slice(3)===t.slice(3)));$('s4').textContent=rx.filter(r=>r.follow).length;
-const box=$('recent');box.textContent='';rx.slice(0,5).forEach(r=>box.append(rxRow(r,r.name+', '+r.date)));
+$('s1').textContent=new Set(live.map(r=>r.pid)).size;$('s2').textContent=live.filter(r=>r.date===t).length;$('s3').textContent=live.length;const sum=a=>a.reduce((n,r)=>n+(Number(norm(r.fee).replace(/,/g,''))||0),0);
+$('f1').textContent=sum(live.filter(r=>r.date===t));$('f2').textContent=sum(live.filter(r=>r.date.slice(3)===t.slice(3)));$('s4').textContent=live.filter(r=>r.follow).length;
+const box=$('recent');box.textContent='';live.slice(0,5).forEach(r=>box.append(rxRow(r,r.name+', '+r.date)));;report()
 if(!rx.length)box.textContent='এখনো কোনো প্রেসক্রিপশন নেই।';
 $('medlist').textContent='';for(const n of new Set([...drugs.map(x=>x.n),...rx.flatMap(r=>r.meds.map(m=>m.n))])){const o=el('option');o.value=n;$('medlist').append(o)}}
 $('q').oninput=list;
 
 const PUBLIC_URL='https://prescription-gules-two.vercel.app/';
 function show(r){render(r);tab('view');window.scrollTo(0,0)}
-function render(r){current=r;const P=$('paper');P.textContent='';
+const EN={'চলবে':'Continue','খাবার আগে':'Before meals','খাবার পরে':'After meals'};
+const tr=(v,en)=>!en||!v?v:EN[v]||v.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/দিন/g,'days').replace(/মাস/g,'months');
+function render(r){const en=r.lang==='en';current=r;const P=$('paper');P.textContent='';
 const h=el('div',null,'head');for(const t of [r.doctor||doctor.info,r.docEn||doctor.en]){const d=el('div'),[n,...more]=String(t||'').split('\n');d.append(el('strong',n),el('div',more.join('\n')));h.append(d)}
 const pt=el('div',null,'pt');[['Name',r.name],['Age',r.age],['Sex',r.sex],['Weight',r.weight&&r.weight+' kg'],['ID',r.pid],['Phone',r.phone],['Date',r.date]].forEach(([k,v])=>v&&pt.append(el('span',k+': '+v)));
 const body=el('div',null,'body'),L=el('div'),R=el('div');
 for(const[k,t]of[['cc','Chief Complaint'],['hx','History'],['oe','On Examination'],['dx','Diagnosis'],['ix','Investigation']])if(r[k])L.append(el('b',t),el('div',r[k]));
-const ol=el('ol');for(const m of r.meds)ol.append(el('li',m.n+'\n'+[m.d,m.t,m.i].filter(Boolean).join('    ')));
-R.append(el('b','Rx'),ol);if(r.advice)R.append(el('b','উপদেশ'),el('div',r.advice));if(r.follow)R.append(el('b','ফলো-আপ'),el('div',r.follow));
+const ol=el('ol');for(const m of r.meds)ol.append(el('li',m.n+'\n'+[m.d,m.t,m.i].map(v=>tr(v,en)).filter(Boolean).join('    ')));
+R.append(el('b','Rx'),ol);if(r.advice)R.append(el('b',en?'Advice':'উপদেশ'),el('div',r.advice));if(r.follow)R.append(el('b',en?'Follow-up':'ফলো-আপ'),el('div',r.follow));
 body.append(L,R);
 const ft=el('div',null,'foot'),qr=el('div');
 if(window.qrcode){const c=qrcode(0,'M');c.addData(r.token&&!r.draft?PUBLIC_URL+'#v='+r.token:r.pid);c.make();qr.innerHTML=c.createImgTag(3,6)}
-qr.append(el('div',r.pid));ft.append(qr,el('div','_______________\nস্বাক্ষর'));ft.lastChild.style.whiteSpace='pre-line';
+qr.append(el('div',r.pid));ft.append(qr,el('div','_______________\n'+(en?'Signature':'স্বাক্ষর')));ft.lastChild.style.whiteSpace='pre-line';
 const pic=(src,cls)=>{const i=el('img',null,cls);i.src=src;return i};
 const logo=r.logo||doctor.logo,sign=r.sign||doctor.sign;if(logo)h.insertBefore(pic(logo,'logo'),h.lastChild);if(sign&&!r.draft)ft.lastChild.prepend(pic(sign,'sign'),'\n');
-if(r.draft)P.append(el('h2','খসড়া: এখনো ইস্যু হয়নি'));for(const id of ['again','pr','del'])if($(id))$(id).hidden=!!r.draft;P.append(h,pt,body,ft,el('div',r.chamber||doctor.chamber||'','chm'))}
+if(r.draft)P.append(el('h2','খসড়া: এখনো ইস্যু হয়নি'));for(const id of ['again','pr','del'])if($(id))$(id).hidden=!!r.draft;if($('fix'))$('fix').hidden=!!(r.draft||r.replaced);
+if(r.replaced)P.append(el('h2',r.lang==='en'?'This prescription has been replaced by a newer one':'এটি পুরনো সংস্করণ, পরে সংশোধন করা হয়েছে'));P.append(h,pt,body,ft,el('div',r.chamber||doctor.chamber||'','chm'))}
 $('del').onclick=async()=>{const r=current;if(!confirm(r.name+' ('+r.pid+') এর '+r.date+' তারিখের প্রেসক্রিপশনটি স্থায়ীভাবে ডিলিট করবেন?'))return;
-try{if(seriesNo(r.pid)>=0)await store.put('seq',{type:'seq',n:nextNo()});await store.del('rx'+r.at);tab('find');say('প্রেসক্রিপশনটি ডিলিট হয়েছে।')}
+try{if(seriesNo(r.pid)>=0)await store.put('seq',{type:'seq',n:nextNo()});await store.del('rx'+r.at);const prev=rx.find(x=>x.at===r.prevAt);if(prev){const{replaced,...p}=prev;await store.put('rx'+p.at,p)}tab('find');say('প্রেসক্রিপশনটি ডিলিট হয়েছে।')}
 catch(e){say('ডিলিট হয়নি। আবার চেষ্টা করুন।')}};
 $('back').onclick=()=>tab(current.draft?'write':'find');
+$('fix').onclick=()=>{const old=current;fill(old);editing=old;tab('write');say('ভুল ঠিক করে Issue চাপুন। আগেরটি ইতিহাসে থাকবে।')};
 $('again').onclick=()=>{fill(current);tab('write');say('আগের প্রেসক্রিপশন কপি হয়েছে। প্রয়োজনমতো বদলে সংরক্ষণ করুন।')};
 
 // রোগীর আইডি: AA + নামের ১ম অক্ষর + বয়স - ফোনের শেষ ৫ ডিজিট
@@ -236,8 +249,9 @@ if(!r.name||!r.meds.length)return say('রোগীর নাম ও অন্�
 const now=new Date();let used=null;
 if(!r.pid){if(!parseInt(norm(r.age),10)||phoneKey(r.phone).length<5)return say('নতুন রোগীর আইডির জন্য বয়স ও মোবাইল নম্বর লিখুন।');used=nextNo();r.pid=makeId(r,used)}
 Object.assign(r,{token:crypto.randomUUID(),type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',docEn:doctor.en||'',chamber:doctor.chamber||''});
+const old=editing;if(old){r.date=old.date;r.ver=(old.ver||1)+1;r.prevAt=old.at}
 $('save').disabled=true;
-try{await store.put('rx'+r.at,r);if(used!==null)await store.put('seq',{type:'seq',n:used+1}).catch(()=>{});fill({});show(r);say('সংরক্ষিত হয়েছে।')}
+try{await store.put('rx'+r.at,r);if(old)await store.put('rx'+old.at,{...old,replaced:r.at}).catch(()=>say('পুরনোটি চিহ্নিত হয়নি।'));if(used!==null)await store.put('seq',{type:'seq',n:used+1}).catch(()=>{});fill({});show(r);say('সংরক্ষিত হয়েছে।')}
 catch(e){say('সংরক্ষণ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')}
 $('save').disabled=false};
 
@@ -286,7 +300,7 @@ const items=new Map(all.map(d=>[d.type==='rx'?'rx'+d.at:d.type==='drug'?d.id:d.t
 store={del:async id=>{const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);loaded([...items.values()])},put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error)throw error;items.set(id,v);loaded([...items.values()])}};
 $('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');loaded([...items.values()])}
 if(location.hash.startsWith('#v=')){
-$('app').hidden=false;document.querySelectorAll('nav,#out,#back,#again,#del').forEach(e=>e.remove());
+$('app').hidden=false;document.querySelectorAll('nav,#out,#back,#again,#del,#fix').forEach(e=>e.remove());
 for(const s of ['home','write','find','doc','view','lib','scan','line'])$(s).hidden=s!=='view';
 $('title').textContent='Prescription';$('sub').textContent='শুধু দেখার জন্য';say('লোড হচ্ছে…');
 makeClient(SUPABASE_URL,SUPABASE_KEY).shared(location.hash.slice(3)).then(({data,error})=>{
