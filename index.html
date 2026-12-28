@@ -97,6 +97,8 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 .note h2{font-size:.9rem}.red{background:#fde8e8;color:#8a1c1c}.green{background:#e3f7ee;color:#065f46}.amber{background:#fef3d8;color:#7a4b00}
 .pick{display:inline-block;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);color:var(--ink);font-size:.9rem;margin:4px}
 .full{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000d;z-index:20}
+.up{text-align:center}.up img{max-width:150px;max-height:110px;background:#fff;border-radius:10px}
+#dqual{color:var(--mute);font-size:.85rem}#dprev .head,#dprev .chm{background:#fff;color:#10243a;padding:8px}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#10243a">
 </head>
@@ -163,15 +165,17 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 </section>
 
 <section id="doc" hidden>
-<div class="card"><h2>ব্যাকআপ</h2><button id="backup">সব রেকর্ড ডাউনলোড করুন</button></div>
+<div class="card phead"><div class="photo"><img id="dphoto" alt="" hidden><b id="dini">Dr</b></div><div class="pinfo"><h2 id="dname"></h2><div id="dqual"></div></div></div>
+<div class="stats"><div style="--c:#1e40af">মোট রোগী<strong id="d1">0</strong></div><div style="--c:#059669">মোট প্রেসক্রিপশন<strong id="d2">0</strong></div><div style="--c:#7c3aed">এ মাসে<strong id="d3">0</strong></div><div style="--c:#ea580c">চেম্বার<strong id="d4">0</strong></div></div>
+<div class="ptabs"><button class="main" data-d="0">পরিচয়</button><button data-d="1">চেম্বার</button><button data-d="2">লোগো ও স্বাক্ষর</button><button data-d="3">সেটিংস ও নিরাপত্তা</button></div>
+<div class="dp card"><h2>নাম ও যোগ্যতা</h2><div class="g"><label>বাংলায় (প্রথম লাইনে নাম)<textarea id="dinfo" rows="8"></textarea></label><label>ইংরেজিতে, BMDC রেজি.সহ<textarea id="den" rows="8"></textarea></label></div></div>
+<div class="dp card" hidden><h2>চেম্বার</h2><div class="g"><label>প্রধান চেম্বার<textarea id="chamber" rows="5"></textarea></label><label>দ্বিতীয় চেম্বার<textarea id="ch2" rows="5"></textarea></label><label>তৃতীয় চেম্বার<textarea id="ch3" rows="5"></textarea></label></div></div>
+<div class="dp card" hidden><h2>ছবি, লোগো ও স্বাক্ষর</h2><div class="g"><div class="up"><img id="pvphoto" alt="" hidden><label>আপনার ছবি<input type="file" accept="image/*" id="fphoto"></label></div><div class="up"><img id="pvlogo" alt="" hidden><label>লোগো<input type="file" accept="image/*" id="flogo"></label></div><div class="up"><img id="pvsign" alt="" hidden><label>স্বাক্ষর<input type="file" accept="image/*" id="fsign"></label></div></div></div>
+<div class="dp" hidden><div class="card g"><label><input type="checkbox" id="dark" style="width:auto"> ডার্ক মোড</label><label><input type="checkbox" id="big" style="width:auto"> বড় অক্ষর</label></div>
 <div class="card"><h2>পাসওয়ার্ড বদল</h2><div class="g"><label>বর্তমান পাসওয়ার্ড<input id="p0" type="password" autocomplete="current-password"></label><label>নতুন পাসওয়ার্ড<input id="p1" type="password" autocomplete="new-password"></label><label>আবার লিখুন<input id="p2" type="password" autocomplete="new-password"></label></div><p><button id="pchange">পাসওয়ার্ড বদলান</button></p></div>
-<div class="card g"><label><input type="checkbox" id="dark" style="width:auto"> ডার্ক মোড</label><label><input type="checkbox" id="big" style="width:auto"> বড় অক্ষর</label></div>
-<label>বাংলায় নাম ও যোগ্যতা (প্রথম লাইনে নাম)<textarea id="dinfo" rows="7"></textarea></label>
-<label>ইংরেজিতে নাম, যোগ্যতা, BMDC রেজি.<textarea id="den" rows="7"></textarea></label>
-<label>চেম্বারের ঠিকানা, সময়, সিরিয়াল নম্বর<textarea id="chamber" rows="3"></textarea></label>
-<label>দ্বিতীয় চেম্বার (নাম প্রথম লাইনে)<textarea id="ch2" rows="3"></textarea></label><label>তৃতীয় চেম্বার<textarea id="ch3" rows="3"></textarea></label>
-<div class="g"><label>লোগো<input type="file" accept="image/*" id="flogo"></label><label>স্বাক্ষর<input type="file" accept="image/*" id="fsign"></label></div>
+<div class="card"><h2>ব্যাকআপ</h2><button id="backup">সব রেকর্ড ডাউনলোড করুন</button></div></div>
 <p><button class="main" id="dsave" disabled>তথ্য সংরক্ষণ করুন</button></p>
+<div class="card"><h2>প্রেসক্রিপশনে যেমন দেখাবে</h2><div id="dprev"></div></div>
 </section>
 
 <section id="view" hidden>
@@ -316,6 +320,17 @@ timeline(card(b,'মেডিকেল টাইমলাইন'),live.slice(0,5
 rxList(card(c,'সাম্প্রতিক প্রেসক্রিপশন'),live.slice(0,3));repList(card(c,'সাম্প্রতিক রিপোর্ট'),files.slice(0,3));
 const q=card(c,'দ্রুত কাজ');q.append(btn('℞ নতুন প্রেসক্রিপশন',newRx,'main'),addReport)}
 }
+function docPage(){const [name,...q]=($('dinfo').value||'আপনার নাম').split('\n');
+$('dname').textContent=name;$('dqual').textContent=q.join(' • ');
+for(const k of ['photo','logo','sign']){const src=pics[k]||doctor[k],i=$('pv'+k);i.hidden=!src;if(src)i.src=src}
+const src=pics.photo||doctor.photo;$('dphoto').hidden=!src;$('dini').hidden=!!src;if(src)$('dphoto').src=src;
+const live=rx.filter(r=>!r.replaced),m=new Date().toLocaleDateString('en-GB').slice(3);
+$('d1').textContent=new Set(live.map(r=>r.pid)).size;$('d2').textContent=live.length;$('d3').textContent=live.filter(r=>r.date.slice(3)===m).length;
+$('d4').textContent=['chamber','ch2','ch3'].filter(k=>doctor[k]).length;
+const box=$('dprev');box.textContent='';const h=el('div',null,'head');for(const id of ['dinfo','den']){const d=el('div'),[n,...more]=$(id).value.split('\n');d.append(el('strong',n),el('div',more.join('\n')));h.append(d)}
+box.append(h,el('div',$('chamber').value,'chm'))}
+for(const id of ['dinfo','den','chamber'])$(id).oninput=docPage;
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('main',x===b));document.querySelectorAll('.dp').forEach((p,i)=>p.hidden=i!==+b.dataset.d)});
 function home(){const live=rx.filter(r=>!r.replaced),now=new Date(),day=d=>d.toLocaleDateString('en-GB');
 const t=day(now),y=day(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)),lm=day(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(3);
 const sum=a=>a.reduce((n,r)=>n+(Number(norm(r.fee).replace(/,/g,''))||0),0),people=a=>new Set(a.map(r=>r.pid)).size;
@@ -342,7 +357,7 @@ const col=['#2563eb','#14b8a6','#f59e0b','#ef4444','#8b5cf6'],tot=top.reduce((n,
 if(top.length){let at=0;const d=el('div',null,'donut');d.style.background='conic-gradient('+top.map((x,i)=>{const from=at;at+=x[1]/tot*100;return col[i]+' '+from+'% '+at+'%'}).join()+')';d.append(el('span',String(tot)));g.append(d);
 top.forEach(([k,v],i)=>{const l=el('div',null,'leg');l.style.borderColor=col[i];l.append(el('span',k),el('b',String(v)));g.append(l)})}else g.textContent='এখনো কোনো তথ্য নেই।';
 const box=$('recent');box.textContent='';live.slice(0,5).forEach(r=>box.append(rxRow(r,r.name+' • '+r.date+(r.cc?'\n'+r.cc.slice(0,60):''))));
-if(!live.length)box.textContent='এখনো কোনো প্রেসক্রিপশন নেই।';report();search();
+if(!live.length)box.textContent='এখনো কোনো প্রেসক্রিপশন নেই।';report();search();docPage();
 $('medlist').textContent='';for(const n of new Set([...drugs.map(x=>x.n),...rx.flatMap(r=>r.meds.map(m=>m.n))])){const o=el('option');o.value=n;$('medlist').append(o)}}
 $('q').oninput=list;
 function search(){const q=norm($('hq').value),p=phoneKey(q),box=$('hres');box.textContent='';if(!q)return;
@@ -403,9 +418,9 @@ catch(e){say('সংরক্ষণ হয়নি। ইন্টারনে�
 $('save').disabled=false};
 
 const pics={};
-for(const k of ['logo','sign'])$('f'+k).onchange=async e=>{try{const im=await createImageBitmap(e.target.files[0]),f=Math.min(1,300/Math.max(im.width,im.height)),c=el('canvas');
-c.width=im.width*f;c.height=im.height*f;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pics[k]=c.toDataURL('image/png');say('ছবি নেওয়া হয়েছে। "তথ্য সংরক্ষণ করুন" চাপুন।')}catch(x){say('ছবিটি পড়া যায়নি।')}};
-$('dsave').onclick=async()=>{const d={type:'doctor',logo:pics.logo||doctor.logo||'',sign:pics.sign||doctor.sign||'',info:$('dinfo').value,en:$('den').value,chamber:$('chamber').value,ch2:$('ch2').value,ch3:$('ch3').value};
+for(const k of ['logo','sign','photo'])$('f'+k).onchange=async e=>{try{const im=await createImageBitmap(e.target.files[0]),f=Math.min(1,300/Math.max(im.width,im.height)),c=el('canvas');
+c.width=im.width*f;c.height=im.height*f;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pics[k]=c.toDataURL('image/png');docPage();say('ছবি নেওয়া হয়েছে। "তথ্য সংরক্ষণ করুন" চাপুন।')}catch(x){say('ছবিটি পড়া যায়নি।')}};
+$('dsave').onclick=async()=>{const d={type:'doctor',photo:pics.photo||doctor.photo||'',logo:pics.logo||doctor.logo||'',sign:pics.sign||doctor.sign||'',info:$('dinfo').value,en:$('den').value,chamber:$('chamber').value,ch2:$('ch2').value,ch3:$('ch3').value};
 try{await store.put('doctor',d);say('ডাক্তারের তথ্য সংরক্ষিত হয়েছে।')}catch(e){say('সংরক্ষণ হয়নি। আবার চেষ্টা করুন।')}};
 
 let first=true;
