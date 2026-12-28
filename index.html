@@ -50,6 +50,12 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 @media print{nav,h1,#sub,#msg,.noprint{display:none!important}body{background:#fff}body.in main{padding:0}#paper{border:0;padding:0}.body{min-height:700px}}
 .sc{font-size:.75rem;padding:3px 10px;margin:6px 6px 0 0;border-radius:20px}
 .logo{width:80px;height:80px;object-fit:contain}.sign{max-width:150px;max-height:60px}
+#paper{color:#10243a}
+:root[data-dark]{color-scheme:dark;--bg:#0a1622;--card:#122536;--ink:#e8f0f6;--mute:#93a9bb;--line:#26415a;--deep:#07111c;--soft:#12393a}
+:root[data-dark] :is(button:not(.main,nav button),.stats div,.med,input,select,textarea){background:var(--card);color:var(--ink)}
+:root[data-dark] #paper{--line:#ccd6de}
+body.big{zoom:1.15}
+@media print{body.big{zoom:1}#paper.a5{font-size:12px}#paper.a5 .body{min-height:430px}#paper.pad{padding:var(--pt) 0 var(--pb)}#paper.pad .head,#paper.pad .chm{display:none}#paper.pad .body{min-height:0}}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#10243a">
 </head>
@@ -110,6 +116,7 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 </section>
 
 <section id="doc" hidden>
+<div class="card g"><label><input type="checkbox" id="dark" style="width:auto"> ডার্ক মোড</label><label><input type="checkbox" id="big" style="width:auto"> বড় অক্ষর</label></div>
 <label>বাংলায় নাম ও যোগ্যতা (প্রথম লাইনে নাম)<textarea id="dinfo" rows="7"></textarea></label>
 <label>ইংরেজিতে নাম, যোগ্যতা, BMDC রেজি.<textarea id="den" rows="7"></textarea></label>
 <label>চেম্বারের ঠিকানা, সময়, সিরিয়াল নম্বর<textarea id="chamber" rows="3"></textarea></label>
@@ -119,6 +126,7 @@ video{width:100%;border-radius:12px;background:var(--deep)}
 
 <section id="view" hidden>
 <p class="noprint"><button id="back">ফিরে যান</button> <button id="again" class="main">এটি থেকে নতুন প্রেসক্রিপশন</button><br><button id="fix">সংশোধন করুন</button> <button id="pr" onclick="print()">প্রিন্ট / PDF</button> <button id="del" style="color:#c0392b">ডিলিট করুন</button></p>
+<div class="noprint card g"><label>কাগজ<select id="psize"><option value="A4">A4</option><option value="A5">A5</option><option value="pad">ছাপানো প্যাড (শুধু লেখা)</option></select></label><label>প্যাডের উপরের ফাঁকা (mm)<input id="ptop" type="number" min="0" max="120"></label><label>নিচের ফাঁকা (mm)<input id="pbot" type="number" min="0" max="100"></label><label>প্যাডের মাপ<select id="padsize"><option>A4</option><option>A5</option></select></label></div>
 <div id="paper"></div>
 </section>
 </div>
@@ -299,6 +307,17 @@ if(error)return say('ডেটা লোড হয়নি: '+error.message);al
 const items=new Map(all.map(d=>[d.type==='rx'?'rx'+d.at:d.type==='drug'?d.id:d.type,d]));
 store={del:async id=>{const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);loaded([...items.values()])},put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error)throw error;items.set(id,v);loaded([...items.values()])}};
 $('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');loaded([...items.values()])}
+let prefs={psize:'A4',padsize:'A4',ptop:45,pbot:25,dark:false,big:false};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('rx-prefs')))}catch(e){}
+const pageStyle=el('style');document.head.append(pageStyle);
+function applyPrefs(){const pad=prefs.psize==='pad',size=pad?prefs.padsize:prefs.psize;
+document.documentElement.toggleAttribute('data-dark',prefs.dark);document.body.classList.toggle('big',prefs.big);
+const P=$('paper');P.classList.toggle('pad',pad);P.classList.toggle('a5',size==='A5');P.style.setProperty('--pt',(+prefs.ptop||0)+'mm');P.style.setProperty('--pb',(+prefs.pbot||0)+'mm');
+pageStyle.textContent='@page{size:'+(size==='A5'?'A5':'A4')+';margin:8mm}';
+for(const k of ['ptop','pbot','padsize'])$(k).parentElement.hidden=!pad}
+for(const k of Object.keys(prefs)){const e=$(k),c=e.type==='checkbox';e[c?'checked':'value']=prefs[k];
+e.onchange=()=>{prefs[k]=c?e.checked:e.value;try{localStorage.setItem('rx-prefs',JSON.stringify(prefs))}catch(x){}applyPrefs()}}
+applyPrefs();
 if(location.hash.startsWith('#v=')){
 $('app').hidden=false;document.querySelectorAll('nav,#out,#back,#again,#del,#fix').forEach(e=>e.remove());
 for(const s of ['home','write','find','doc','view','lib','scan','line'])$(s).hidden=s!=='view';
