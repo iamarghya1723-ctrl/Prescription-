@@ -230,9 +230,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--acc)}.center{text-ali
 <label>Investigation<textarea id="ix" rows="3"></textarea></label><div id="ticks"></div>
 </div>
 </div></div><div><div class="card"><h2><i>৩</i>ওষুধ</h2>
-<label class="quick">লাইব্রেরি থেকে ওষুধ খুঁজুন<input id="qmed" type="search" autocomplete="off" placeholder="ব্র্যান্ড বা জেনেরিক লিখুন, যেমন: napa"></label>
 <div id="meds"></div>
-<button id="add">+ হাতে লিখে ওষুধ যোগ করুন</button>
+<button id="add">+ আরেকটি ওষুধ যোগ করুন</button>
 </div><div class="card"><h2><i>৪</i>উপদেশ ও ফলো-আপ</h2>
 <div class="g">
 <label>বিশেষ উপদেশ<textarea id="advice" rows="2"></textarea></label>
@@ -242,7 +241,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--acc)}.center{text-ali
 <label>ফলো-আপের তারিখ<input id="fdate" type="date"></label>
 <label>ফলো-আপ<input id="follow" placeholder="যেমন: ৩ মাস পর দেখা করবেন"></label>
 </div>
-</div></div></div></div>
+</div></div></div>
 <div class="rxbar"><button id="clear">ফর্ম খালি করুন</button><button id="prev">প্রিভিউ</button><button class="main" id="save" disabled>প্রেসক্রিপশন ইস্যু করুন</button></div>
 </section>
 
@@ -293,7 +292,7 @@ if(t==='find')list();if(t==='lib')medList();if(t==='scan')scanPage();if(t==='lin
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 function addMed(m={}){const d=el('div',null,'med'),g=el('div',null,'g');
-for(const[k,l,p]of[['n','ওষুধ','Tab. … mg'],['d','মাত্রা','১+০+১'],['t','কতদিন','চলবে / ১৪ দিন'],['i','নির্দেশনা','খাবার আগে']]){
+for(const[k,l,p]of[['n','ওষুধের নাম','লিখুন, যেমন: Napa'],['d','মাত্রা','১+০+১'],['t','কতদিন','চলবে / ১৪ দিন'],['i','নির্দেশনা','খাবার আগে']]){
 const lb=el('label',l),i=el('input');i.dataset.k=k;i.placeholder=p;i.value=m[k]||'';if(k==='n'){i.autocomplete='off';i.onchange=()=>{const old=[...drugs,...rx.flatMap(r=>r.meds)].find(x=>x.n===i.value);if(old)g.querySelectorAll('input').forEach(e=>{if(!e.value)e.value=old[e.dataset.k]||''})}}lb.append(i);g.append(lb)}
 const sc=el('div');for(const[k,list]of[['d',['১+০+১','১+১+১','১+০+০','০+০+১']],['t',['চলবে','৭ দিন','১৪ দিন']],['i',['খাবার আগে','খাবার পরে']]])for(const v of list){const b=el('button',v,'sc');b.type='button';b.onclick=()=>g.querySelector('[data-k="'+k+'"]').value=v;sc.append(b)}
 const x=el('button','বাদ দিন');x.onclick=()=>d.remove();d.append(g,sc,x);$('meds').append(d)}
@@ -902,7 +901,6 @@ file.onchange=async()=>{try{
 #write label{font-size:.82rem}#write input,#write select,#write textarea{font-size:1rem}
 #write .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #write .ngrid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-#write .quick{color:var(--ink);margin-bottom:12px}#write .quick input{border:2px solid var(--acc);border-radius:14px;padding:13px 14px}
 #meds{counter-reset:med}
 #write .med{counter-increment:med;background:var(--card);border-radius:14px;border-left:4px solid var(--acc);box-shadow:none;padding:12px}
 #write .med .g{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -914,7 +912,6 @@ file.onchange=async()=>{try{
 #write .med>button:last-child{display:block;margin-left:auto;border:0;background:none;color:#d03b3b;padding:4px}
 #write #add{width:100%;border-style:dashed}
 .sug{grid-column:1/-1;max-height:300px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--acc);border-radius:14px;background:var(--card);padding:4px;gap:0;margin-bottom:4px}
-.quick+.sug{display:flex;margin:-6px 0 12px}
 .sug>p{margin:4px 10px;font-size:.75rem;color:var(--mute)}
 .sug button{flex:none;text-align:left;border:0;border-radius:10px;background:none;color:var(--ink);padding:8px 10px}
 .sug button.sel,.sug button:hover{background:var(--soft)}
@@ -930,4 +927,7 @@ body:has(#write:not([hidden])) #msg:not(:empty){bottom:90px}
 (()=>{
 const low=s=>norm(s).replace(/\b(tab|cap|syp|inj|susp|drop)\b\.?/g,'').replace(/\s+/g,' ').trim();
 let cache,cd,cr;
-function index(){if(cache&&cd===drugs&&cr=
+function index(){if(cache&&cd===drugs&&cr===rx)return cache;cd=drugs;cr=rx;
+const hist=new Map();for(const r of rx){if(r.replaced)continue;for(const x of r.meds){const h=hist.get(x.n)||{last:x,used:0};h.used++;hist.set(x.n,h)}}
+const m=new Map();for(const x of drugs)m.set(x.n+'|'+(x.g||''),x);
+const inLib=new Set(drugs.map(x=>x.n));for(const[n,h]of hist)if(!inLib.has(n))m.se
