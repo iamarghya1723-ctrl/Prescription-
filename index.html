@@ -680,5 +680,86 @@ if(recovery){$('reset').hidden=false;say('')}
 else sb.auth.getSession().then(({data})=>{if(data.session)start(sb);else{$('login').hidden=false;say(hash.get('error')?'রিসেট লিংকটি মেয়াদোত্তীর্ণ বা ভুল। আবার চেষ্টা করুন।':'')}})}
 if(location.protocol==='https:')navigator.serviceWorker?.register('/sw.js');
 </script>
+<script>
+// Smart Medicine Search, Lifetime Timeline, Medical ID Card
+(()=>{
+const css=el('style',`
+.sug{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}.sug button{text-align:left;font-weight:500}.sug small,.mid small{display:block;color:var(--mute)}
+.yr{font-size:1.3rem;font-weight:700;margin:14px 0 6px}
+.mid{max-width:100mm;margin:0 auto 12px;border:2px solid #0f766e;border-radius:12px;background:#fff;color:#10243a;overflow:hidden;font-size:13px}
+.mid header{background:#0f766e;color:#fff;padding:8px 12px;font-weight:700}.mid>div{display:flex;gap:10px;padding:10px 12px}.mid>div>div:first-child{flex:1;overflow-wrap:anywhere}.mid small{color:#52677a}
+.mid .al{background:#fde8e8;color:#8a1c1c;font-weight:700;border-radius:6px;padding:3px 8px}
+@media print{body.only *{visibility:hidden}body.only .po,body.only .po *{visibility:visible}body.only .po{position:absolute;left:0;top:0;width:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}}`);
+document.head.append(css);
+const printOnly=n=>{n.classList.add('po');document.body.classList.add('only');window.onafterprint=()=>{document.body.classList.remove('only');n.classList.remove('po')};print()};
+
+/* ---- ওষুধ খোঁজা ---- */
+const clean=s=>norm(s).replace(/\b(tab|cap|syp|inj|susp|drop)\b\.?/g,'').replace(/\s+/g,' ').trim();
+function near(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function score(q,text){const t=clean(text);if(!t)return 0;if(t===q)return 100;if(t.startsWith(q))return 80;if(t.includes(q))return 60;
+return q.length>3&&t.split(' ').some(w=>near(q,w.slice(0,q.length))<=(q.length>6?2:1))?30:0}
+function allMeds(){const m=new Map();for(const r of rx)for(const x of r.meds){const o=m.get(x.n)||{...x,used:0};if(!r.replaced)o.used++;m.set(x.n,o)}
+for(const x of drugs)m.set(x.n,{...x,used:(m.get(x.n)||{}).used||0});return[...m.values()]}
+function find(q,mode){q=clean(q);return allMeds().map(x=>[x,!q?1:Math.max(mode==='g'?0:score(q,x.n),mode==='n'?0:score(q,x.g))]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]||b[0].used-a[0].used).map(a=>a[0])}
+const addToRx=x=>{document.querySelectorAll('#write .med').forEach(e=>{if(!e.querySelector('input').value)e.remove()});addMed(x);tab('write');say(x.n+' যোগ হয়েছে। মাত্রা মিলিয়ে নিন।')};
+
+let mode='a';
+const bar=el('div',null,'ptabs');
+for(const[k,t]of[['a','সব'],['n','ব্র্যান্ড'],['g','জেনেরিক']]){const b=btn(t,()=>{mode=k;[...bar.children].forEach(c=>c.classList.toggle('main',c===b));medList()},k==='a'?'main':'');bar.append(b)}
+$('mlist').before(bar);
+medList=function(){const box=$('mlist'),all=allMeds(),hit=find($('mq').value,mode);box.textContent='';$('mcount').textContent=hit.length;
+for(const x of hit.slice(0,60)){const c=el('div',null,'card tile');c.append(el('b',x.n),el('div',x.g||'জেনেরিক লেখা নেই','meta'));
+const info=[x.d,x.t,x.i].filter(Boolean).join(' | ');if(info)c.append(el('div',info));c.append(el('div','ব্যবহার: '+x.used+' বার','meta'));
+const alt=x.g?all.filter(o=>o.n!==x.n&&clean(o.g)===clean(x.g)):[];
+if(alt.length){const d=el('details');d.append(el('summary','একই জেনেরিকের ব্র্যান্ড ('+alt.length+')'));alt.forEach(o=>d.append(btn(o.n,()=>addToRx(o),'sc')));c.append(d)}
+const act=el('div',null,'acts');act.append(btn('＋ প্রেসক্রিপশনে',()=>addToRx(x),'main'));
+if(x.id)act.append(btn('মুছুন',async()=>{if(confirm(x.n+' মুছবেন?'))try{await store.del(x.id);medList()}catch(e){say('মোছা যায়নি।')}}));c.append(act);box.append(c)}
+if(!hit.length)box.append(el('p','কিছু পাওয়া যায়নি। বানান বদলে দেখুন বা নতুন ওষুধ যোগ করুন।'))};
+$('mq').oninput=medList;
+
+// একসাথে অনেক ওষুধ যোগ (CSV)
+const imp=el('label','⬆ CSV থেকে ওষুধ আনুন (ব্র্যান্ড,জেনেরিক,মাত্রা,কতদিন,নির্দেশনা)','pick'),file=el('input');file.type='file';file.accept='.csv,text/csv';file.hidden=true;imp.append(file);$('mlist').before(imp);
+file.onchange=async()=>{try{const have=new Set(drugs.map(x=>clean(x.n)));let k=0;
+for(const line of(await file.files[0].text()).split(/\r?\n/)){const[n,g='',d='',t='',i='']=line.split(',').map(v=>v.trim());if(!n||/^(brand|ব্র্যান্ড)/i.test(n)||have.has(clean(n)))continue;
+const id='drug'+Date.now()+'-'+k;await store.put(id,{type:'drug',id,n,g,d,t,i});have.add(clean(n));k++}medList();say(k+'টি ওষুধ যোগ হয়েছে।')}catch(e){say('সব ওষুধ আনা যায়নি।')}file.value=''};
+
+// প্রেসক্রিপশন লেখার সময় সাজেশন
+$('meds').addEventListener('focusin',e=>{if(e.target.dataset.k==='n')e.target.removeAttribute('list')});
+$('meds').addEventListener('input',e=>{const i=e.target;if(i.dataset.k!=='n')return;const g=i.closest('.g');g.querySelector('.sug')?.remove();if(!i.value.trim())return;
+const box=el('div',null,'sug');for(const x of find(i.value,'a').slice(0,5)){const b=btn(x.n,()=>{i.value=x.n;i.onchange();box.remove()});b.type='button';if(x.g)b.append(el('small',x.g));box.append(b)}g.append(box)});
+
+/* ---- টাইমলাইন ও আইডি কার্ড ---- */
+const KINDS=['দীর্ঘমেয়াদি রোগ','অপারেশন','হাসপাতালে ভর্তি','টিকা','অন্যান্য'];
+const events=pid=>store.all().filter(x=>x.type==='event'&&x.pid===pid);
+let kind='সব';
+function lifetime(box,pid){const c=el('div',null,'card');c.append(el('h2','Lifetime Medical Timeline'));box.append(c);
+const f=el('details'),g=el('div',null,'g'),field=(t,node)=>{const l=el('label',t);l.append(node);g.append(l);return node};
+const d=field('তারিখ',el('input')),k=field('ধরন',el('select')),t=field('বিবরণ',el('input'));d.type='date';KINDS.forEach(v=>k.append(el('option',v)));
+f.append(el('summary','＋ পুরনো ঘটনা যোগ করুন'),g,btn('যোগ করুন',async()=>{if(!d.value||!t.value.trim())return say('তারিখ ও বিবরণ লিখুন।');const id='ev'+Date.now();
+try{await store.put(id,{type:'event',id,pid,d:d.value,kind:k.value,text:t.value.trim()});profile(pid)}catch(e){say('সংরক্ষণ হয়নি।')}},'main'));c.append(f);
+const ev=[...rx.filter(r=>r.pid===pid&&!r.replaced).map(r=>({at:r.at,k:'প্রেসক্রিপশন',text:[r.dx,r.meds.map(m=>m.n).join(', ')].filter(Boolean).join(' — '),open:()=>show(r)})),
+...reports.filter(r=>r.pid===pid).map(r=>({at:r.at,k:'রিপোর্ট',text:r.title})),
+...events(pid).map(e=>({at:new Date(e.d+'T12:00').getTime(),k:e.kind,text:e.text,id:e.id}))].sort((a,b)=>b.at-a.at);
+const chips=el('div');for(const v of['সব',...new Set(ev.map(e=>e.k))])chips.append(btn(v,()=>{kind=v;profile(pid)},'sc'+(v===kind?' main':'')));c.append(chips);
+const list=el('div');let year;for(const e of ev.filter(e=>kind==='সব'||e.k===kind)){const dt=new Date(e.at);if(dt.getFullYear()!==year){year=dt.getFullYear();list.append(el('div',String(year),'yr'))}
+const row=el('div',null,'tl');row.append(el('span',dt.toLocaleDateString('en-GB')+' | '+e.k,'chip'),el('div',e.text));
+if(e.open)row.append(btn('দেখুন',e.open,'sc noprint'));if(e.id)row.append(btn('মুছুন',async()=>{if(confirm('এই ঘটনা মুছবেন?'))try{await store.del(e.id);profile(pid)}catch(x){say('মোছা যায়নি।')}},'sc noprint'));list.append(row)}
+if(!list.children.length)list.textContent='কোনো ঘটনা নেই।';c.append(list,btn('টাইমলাইন প্রিন্ট',()=>printOnly(list),'noprint'))}
+
+function idCard(box,pid){const all=rx.filter(r=>r.pid===pid),x=all.find(r=>!r.replaced)||all[0],p=patient(pid);
+const card=el('div',null,'mid'),wrap=el('div'),left=el('div'),right=el('div');card.append(el('header','Medical ID Card'),wrap);wrap.append(left,right);
+const row=(t,v,cls)=>{const d=el('div',null,cls);d.append(el('small',t),el('div',v||'লেখা নেই'));left.append(d)};
+left.append(el('b',x.name));row('আইডি',pid);row('বয়স / লিঙ্গ',[x.age,x.sex].filter(Boolean).join(' / '));row('রক্তের গ্রুপ',p.blood);
+row('অ্যালার্জি',p.allergy,p.allergy?'al':'');row('দীর্ঘমেয়াদি রোগ',events(pid).filter(e=>e.kind===KINDS[0]).map(e=>e.text).join(', '));
+row('সর্বশেষ প্রেসক্রিপশনের ওষুধ ('+x.date+')',x.meds.map(m=>m.n).join(', '));row('জরুরি যোগাযোগ',[p.ecName,p.ecPhone].filter(Boolean).join(' | '));
+if(window.qrcode){const q=qrcode(0,'M');q.addData(pid);q.make();right.innerHTML=q.createImgTag(3,4)}
+box.append(card,btn('কার্ড প্রিন্ট / PDF',()=>printOnly(card),'main'),el('p','রক্তের গ্রুপ, অ্যালার্জি ও জরুরি ফোন Overview ট্যাবে যোগ করুন।','meta'))}
+
+const base=profile;
+profile=function(pid){base(pid);const box=$('prof'),tabs=box.querySelector('.ptabs'),body=box.querySelector('.pbody');if(!tabs||!body)return;
+tabs.children[4].textContent='লাইফটাইম টাইমলাইন';tabs.append(btn('মেডিকেল আইডি',()=>{ptab=5;profile(pid)}));
+if(ptab<4)return;[...tabs.children].forEach((b,i)=>b.classList.toggle('main',i===ptab));body.textContent='';body.className='pbody';(ptab===4?lifetime:idCard)(body,pid)};
+})();
+</script>
 </body>
 </html>
