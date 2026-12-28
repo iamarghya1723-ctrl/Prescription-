@@ -434,7 +434,7 @@ $('tsel').onchange=()=>{const t=tpls.find(x=>x.id===$('tsel').value);if(!t)retur
 $('tkeep').onclick=async()=>{const r=collect();if(!r.meds.length)return say('অন্তত একটি ওষুধ লিখুন।');const name=prompt('টেমপ্লেটের নাম');if(!name)return;const id='tpl'+Date.now();
 try{await store.put(id,{type:'tpl',id,name,cc:r.cc,dx:r.dx,ix:r.ix,advice:r.advice,follow:r.follow,meds:r.meds});say('টেমপ্লেট রাখা হয়েছে।')}catch(e){say('সংরক্ষণ হয়নি।')}};
 $('tsave').onclick=async()=>{try{await store.put('tests',{type:'tests',id:'tests',list:lines($('tests').value)});say('তালিকা সংরক্ষিত হয়েছে।')}catch(e){say('সংরক্ষণ হয়নি।')}};
-const SITE_URL='https://prescription-gules-two.vercel.app/#site';
+const SITE_URL='https://prescription-agkk.vercel.app/#site';
 const qrImg=text=>{const d=el('div');if(window.qrcode){const c=qrcode(0,'M');c.addData(text);c.make();d.innerHTML=c.createImgTag(3,4)}return d};
 function visiting(){const box=$('vcard');box.textContent='';const c=el('div',null,'vc'),a=el('div'),[name,...q]=lines(doctor.info||'আপনার নাম');
 const phone=site.phone||'';a.append(el('strong',name),el('div',q.slice(0,3).join('\n')),el('div',lines(doctor.chamber).join('\n')),el('b',phone?'☎ '+phone:''));
@@ -485,7 +485,7 @@ if(!seen.size)box.textContent='কোনো রোগী পাওয়া য�
 $('hq').oninput=search;
 for(const i of ['hq','q'])$(i).onkeydown=e=>{const m=e.key==='Enter'&&rx.find(r=>norm(r.pid)===norm($(i).value));if(m)profile(m.pid)};
 
-const PUBLIC_URL='https://prescription-gules-two.vercel.app/';
+const PUBLIC_URL='https://prescription-agkk.vercel.app/';
 function show(r){render(r);tab('view');window.scrollTo(0,0)}
 const EN={'চলবে':'Continue','খাবার আগে':'Before meals','খাবার পরে':'After meals'};
 const tr=(v,en)=>!en||!v?v:EN[v]||v.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/দিন/g,'days').replace(/মাস/g,'months');
