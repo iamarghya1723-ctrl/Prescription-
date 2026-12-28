@@ -99,6 +99,9 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 .full{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000d;z-index:20}
 .up{text-align:center}.up img{max-width:150px;max-height:110px;background:#fff;border-radius:10px}
 #dqual{color:var(--mute);font-size:.85rem}#dprev .head,#dprev .chm{background:#fff;color:#10243a;padding:8px}
+.sc.main{background:var(--acc);color:#fff}.pre{white-space:pre-line}.dimg{width:110px;height:130px;object-fit:cover;border-radius:14px}
+.call{display:block;text-align:center;background:var(--acc);color:#fff;padding:14px;border-radius:12px;text-decoration:none;font-weight:700}
+.vc{display:flex;gap:10px;justify-content:space-between;align-items:center;width:3.5in;max-width:100%;min-height:2in;background:#fff;color:#10243a;border:1px solid #ccd6de;border-left:8px solid #0f766e;border-radius:10px;padding:12px;white-space:pre-line;font-size:11px;margin:auto}.vc strong{font-size:15px;color:#0f766e}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#10243a">
 </head>
@@ -110,7 +113,7 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 <div id="reset" class="card" hidden><h2>নতুন পাসওয়ার্ড দিন</h2><div class="g"><label>নতুন পাসওয়ার্ড<input id="r1" type="password" autocomplete="new-password"></label><label>আবার লিখুন<input id="r2" type="password" autocomplete="new-password"></label></div><p><button class="main" id="rset">পাসওয়ার্ড সেট করুন</button></p></div>
 <div id="app" hidden>
 <p class="noprint top"><button id="out">লগআউট</button></p>
-<nav><i>C</i><button data-t="home" class="on">⌂<small>Home</small></button><button data-t="find">◎<small>Patients</small></button><button data-t="write">✚<small>New Rx</small></button><button data-t="lib">▣<small>Medicine</small></button><button data-t="scan">▦<small>Scan</small></button><button data-t="line">◷<small>Timeline</small></button><button data-t="doc">☺<small>Profile</small></button></nav>
+<nav><i>C</i><button data-t="home" class="on">⌂<small>Home</small></button><button data-t="find">◎<small>Patients</small></button><button data-t="write">✚<small>New Rx</small></button><button data-t="lib">▣<small>Medicine</small></button><button data-t="scan">▦<small>Scan</small></button><button data-t="line">◷<small>Timeline</small></button><button data-t="doc">☺<small>Profile</small></button><button data-t="tpl">📋<small>Template</small></button><button data-t="card">🪪<small>Card</small></button><button data-t="site">🌐<small>Website</small></button></nav>
 <section id="home">
 <div class="search"><input id="hq" placeholder="রোগী খুঁজুন: নাম, ফোন বা আইডি"><button data-go="scan">▦</button></div><div id="hres"></div>
 <div class="hero"><div><small id="today"></small><span>স্বাগতম,</span><b id="hello"></b><div id="hours"></div><button data-go="write">＋ নতুন প্রেসক্রিপশন</button></div><div class="doc">🩺</div></div>
@@ -120,6 +123,10 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 <div class="charts"><div class="card"><h2>শেষ ৭ দিনের রোগী</h2><div id="g1" class="bars"></div></div><div class="card"><h2>৬ মাসের আয় (৳)</h2><div id="g2" class="bars"></div></div><div class="card"><h2>মাসিক রিপোর্ট</h2><input type="month" id="month"><div id="rep"></div></div></div>
 </section>
 <section id="prof" hidden></section>
+<section id="tpl" hidden><div class="card"><h2>সেভ করা টেমপ্লেট</h2><p>প্রেসক্রিপশন ফর্ম পূরণ করে "টেমপ্লেট হিসেবে রাখুন" চাপুন।</p><div id="tlist"></div></div>
+<div class="card"><h2>পরীক্ষার তালিকা (প্রতি লাইনে একটি)</h2><textarea id="tests" rows="10"></textarea><p><button class="main" id="tsave">তালিকা সংরক্ষণ</button></p></div></section>
+<section id="card" hidden><div id="vcard"></div><p class="noprint"><button class="main" onclick="print()">প্রিন্ট / PDF</button></p></section>
+<section id="site" hidden><div class="card" id="sform"><label><input type="checkbox" id="son" style="width:auto"> ওয়েবসাইট সবার জন্য চালু করুন</label><label>পরিচিতি<textarea id="sabout" rows="3"></textarea></label><label>সেবা (প্রতি লাইনে একটি)<textarea id="sserv" rows="4"></textarea></label><label>সিরিয়ালের ফোন নম্বর<input id="sphone" inputmode="tel"></label><p><button class="main" id="ssave">সংরক্ষণ</button> <button id="scopy">লিংক কপি</button></p></div><div id="pub"></div></section>
 <section id="lib" hidden><div class="card"><h2>Find a medicine</h2><div class="g"><label>ব্র্যান্ড নাম ও শক্তি<input id="dn"></label><label>জেনেরিক<input id="dg"></label><label>মাত্রা<input id="dd"></label><label>কতদিন<input id="dt"></label><label>নির্দেশনা<input id="di"></label></div><p><button class="main" id="dadd">তালিকায় রাখুন</button></p><input id="mq" placeholder="Type medicine name…"><div id="mlist"></div></div></section>
 <section id="scan" hidden><div class="cols"><div class="card"><h2>Scan QR code</h2><video id="cam" playsinline muted hidden></video><button class="main" id="startcam">Open scanner</button><label>Or enter patient ID<input id="sid"></label><p><button id="openid">Open record</button></p></div></div></section>
 <section id="line" hidden><div class="card"><h2>Clinical timeline</h2><div id="tl"></div></div></section>
@@ -127,6 +134,7 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 
 
 <section id="write" hidden>
+<div class="card g"><label>টেমপ্লেট<select id="tsel"></select></label><button id="tkeep">টেমপ্লেট হিসেবে রাখুন</button></div>
 <div id="alg" class="card note red" hidden></div>
 <div class="cols"><div class="card"><h2>Patient &amp; clinical note</h2>
 <div class="g">
@@ -143,7 +151,7 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 <label>History<textarea id="hx" rows="3"></textarea></label>
 <label>On Examination (BP, Pulse, SpO2…)<textarea id="oe" rows="3"></textarea></label>
 <label>Diagnosis<textarea id="dx" rows="3"></textarea></label>
-<label>Investigation<textarea id="ix" rows="3"></textarea></label>
+<label>Investigation<textarea id="ix" rows="3"></textarea></label><div id="ticks"></div>
 </div>
 </div><div class="card"><h2>Prescription builder</h2>
 <div id="meds"></div>
@@ -198,8 +206,8 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.te
 const norm=s=>String(s||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).toLowerCase().trim();
 const phoneKey=s=>norm(s).replace(/\D/g,'').replace(/^88/,'');
 
-function tab(t){for(const s of ['home','write','find','doc','view','lib','scan','line','prof'])$(s).hidden=s!==t;
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const h={home:['Dashboard','Your daily clinical work'],find:['Patients','One record for each patient'],write:['New prescription','Structured clinical note'],prof:['Patient profile','সম্পূর্ণ হিস্ট্রি ও প্রেসক্রিপশন'],lib:['Medicine library','Medicines you have prescribed before'],scan:['QR scan','Fast patient lookup'],line:['Timeline','All prescriptions by date'],doc:['Profile','Shown on every prescription'],view:['Prescription preview','Printable prescription']}[t];
+function tab(t){for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!==t;
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const h={home:['Dashboard','Your daily clinical work'],find:['Patients','One record for each patient'],write:['New prescription','Structured clinical note'],prof:['Patient profile','সম্পূর্ণ হিস্ট্রি ও প্রেসক্রিপশন'],tpl:['Templates','টেমপ্লেট ও পরীক্ষার তালিকা'],card:['Visiting card','প্রিন্টযোগ্য কার্ড'],site:['Chamber website','পাবলিক পাতা'],lib:['Medicine library','Medicines you have prescribed before'],scan:['QR scan','Fast patient lookup'],line:['Timeline','All prescriptions by date'],doc:['Profile','Shown on every prescription'],view:['Prescription preview','Printable prescription']}[t];
 $('title').textContent=h[0];$('sub').textContent=h[1];stopCam();say('');
 if(t==='find')list();if(t==='lib')medList();if(t==='line')timeline()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -213,7 +221,7 @@ $('add').onclick=()=>addMed();
 
 let editing=null;
 function fill(r,keepClinical){if(!keepClinical)editing=null;for(const k of F)if(!keepClinical||['phone','name','age','sex','weight','pid'].includes(k))$(k).value=r[k]||({sex:'মহিলা',lang:'bn'}[k]||'');
-if(!keepClinical){$('meds').textContent='';(r.meds&&r.meds.length?r.meds:[{}]).forEach(addMed)}$('matches').textContent='';allergyNote()}
+if(!keepClinical){$('meds').textContent='';(r.meds&&r.meds.length?r.meds:[{}]).forEach(addMed)}$('matches').textContent='';allergyNote();setTimeout(ticks,0)}
 $('clear').onclick=()=>fill({});
 
 $('phone').oninput=()=>{const p=phoneKey($('phone').value),box=$('matches');box.textContent='';if(p.length<11)return;
@@ -331,6 +339,34 @@ const box=$('dprev');box.textContent='';const h=el('div',null,'head');for(const 
 box.append(h,el('div',$('chamber').value,'chm'))}
 for(const id of ['dinfo','den','chamber'])$(id).oninput=docPage;
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('main',x===b));document.querySelectorAll('.dp').forEach((p,i)=>p.hidden=i!==+b.dataset.d)});
+const TESTS=['CBC','RBS','S. Creatinine','Lipid Profile','S. TSH','S.GPT','Urine R/M/E','ECG','Echocardiogram','Chest X-ray P/A','USG Whole Abdomen','Spirometry'];
+let tpls=[],testList=TESTS,site={};
+const lines=v=>String(v||'').split('\n').map(t=>t.trim()).filter(Boolean);
+function ticks(){const box=$('ticks'),have=lines($('ix').value);box.textContent='';for(const t of testList){const b=el('button',t,'sc'+(have.includes(t)?' main':''));b.type='button';
+b.onclick=()=>{const a=lines($('ix').value);$('ix').value=(a.includes(t)?a.filter(v=>v!==t):[...a,t]).join('\n');ticks()};box.append(b)}}
+function tplPage(){const sel=$('tsel');sel.textContent='';const o=el('option','টেমপ্লেট বাছুন');o.value='';sel.append(o);const box=$('tlist');box.textContent='';
+for(const t of tpls){const p=el('option',t.name);p.value=t.id;sel.append(p);const d=el('div',null,'row'),k=el('button','মুছুন');k.onclick=async()=>{if(confirm(t.name+' মুছবেন?'))try{await store.del(t.id)}catch(e){say('মোছা যায়নি।')}};d.append(el('span',t.name+' • '+t.meds.map(m=>m.n).join(', ')),k);box.append(d)}
+if(!tpls.length)box.textContent='এখনো কোনো টেমপ্লেট নেই।';$('tests').value=testList.join('\n');ticks()}
+$('ix').oninput=ticks;
+$('tsel').onchange=()=>{const t=tpls.find(x=>x.id===$('tsel').value);if(!t)return;for(const k of ['cc','dx','ix','advice','follow'])$(k).value=t[k]||'';$('meds').textContent='';t.meds.forEach(addMed);ticks();say('টেমপ্লেট বসেছে। রোগী অনুযায়ী ওষুধ ও মাত্রা মিলিয়ে নিন।')};
+$('tkeep').onclick=async()=>{const r=collect();if(!r.meds.length)return say('অন্তত একটি ওষুধ লিখুন।');const name=prompt('টেমপ্লেটের নাম');if(!name)return;const id='tpl'+Date.now();
+try{await store.put(id,{type:'tpl',id,name,cc:r.cc,dx:r.dx,ix:r.ix,advice:r.advice,follow:r.follow,meds:r.meds});say('টেমপ্লেট রাখা হয়েছে।')}catch(e){say('সংরক্ষণ হয়নি।')}};
+$('tsave').onclick=async()=>{try{await store.put('tests',{type:'tests',id:'tests',list:lines($('tests').value)});say('তালিকা সংরক্ষিত হয়েছে।')}catch(e){say('সংরক্ষণ হয়নি।')}};
+const SITE_URL='https://prescription-gules-two.vercel.app/#site';
+const qrImg=text=>{const d=el('div');if(window.qrcode){const c=qrcode(0,'M');c.addData(text);c.make();d.innerHTML=c.createImgTag(3,4)}return d};
+function visiting(){const box=$('vcard');box.textContent='';const c=el('div',null,'vc'),a=el('div'),[name,...q]=lines(doctor.info||'আপনার নাম');
+const phone=site.phone||'';a.append(el('strong',name),el('div',q.slice(0,3).join('\n')),el('div',lines(doctor.chamber).join('\n')),el('b',phone?'☎ '+phone:''));
+c.append(a);if(site.on==='true'||phone)c.append(qrImg(site.on==='true'?SITE_URL:'tel:'+phone));box.append(c)}
+function sitePage(d){const box=$('pub');box.textContent='';const [name,...q]=lines(d.info||'');
+const h=el('div',null,'hero'),t=el('div');t.append(el('b',name||'চেম্বার'),el('div',q.join(' • ')));h.append(t);if(d.photo){const i=el('img',null,'dimg');i.src=d.photo;h.append(i)}box.append(h);
+const card=(title,text)=>{if(!text)return;const c=el('div',null,'card');c.append(el('h2',title),el('div',text,'pre'));box.append(c)};
+card('পরিচিতি',d.about);card('সেবা',lines(d.services).map(v=>'✔ '+v).join('\n'));for(const k of ['chamber','ch2','ch3'])card('চেম্বার',d[k]);
+if(d.phone){const a=el('a','☎ সিরিয়ালের জন্য কল করুন: '+d.phone,'call');a.href='tel:'+d.phone;box.append(a)}}
+const siteData=()=>({...doctor,about:site.about,services:site.services,phone:site.phone});
+$('ssave').onclick=async()=>{try{await store.put('site',{type:'site',id:'site',on:String($('son').checked),about:$('sabout').value,services:$('sserv').value,phone:$('sphone').value.trim()});say($('son').checked?'ওয়েবসাইট চালু হয়েছে।':'সংরক্ষিত। ওয়েবসাইট বন্ধ আছে।')}catch(e){say('সংরক্ষণ হয়নি।')}};
+$('scopy').onclick=()=>navigator.clipboard?.writeText(SITE_URL).then(()=>say('লিংক কপি হয়েছে।'));
+function extras(items){tpls=items.filter(i=>i.type==='tpl');testList=(items.find(i=>i.type==='tests')||{}).list||TESTS;site=items.find(i=>i.type==='site')||{};
+$('son').checked=site.on==='true';$('sabout').value=site.about||'';$('sserv').value=site.services||'';$('sphone').value=site.phone||'';tplPage();visiting();sitePage(siteData())}
 function home(){const live=rx.filter(r=>!r.replaced),now=new Date(),day=d=>d.toLocaleDateString('en-GB');
 const t=day(now),y=day(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)),lm=day(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(3);
 const sum=a=>a.reduce((n,r)=>n+(Number(norm(r.fee).replace(/,/g,''))||0),0),people=a=>new Set(a.map(r=>r.pid)).size;
@@ -426,7 +462,7 @@ try{await store.put('doctor',d);say('ডাক্তারের তথ্য �
 let first=true;
 function loaded(items){rx=items.filter(i=>i.type==='rx').sort((a,b)=>b.at-a.at);
 doctor=items.find(i=>i.type==='doctor')||{};chambers();
-drugs=items.filter(i=>i.type==='drug');patients=items.filter(i=>i.type==='patient');reports=items.filter(i=>i.type==='report');
+drugs=items.filter(i=>i.type==='drug');patients=items.filter(i=>i.type==='patient');reports=items.filter(i=>i.type==='report');setTimeout(()=>extras(items),0);
 seqSaved=(items.find(i=>i.type==='seq')||{}).n||0;
 if(first){first=false;$('dinfo').value=doctor.info||'';$('den').value=doctor.en||'';$('chamber').value=doctor.chamber||'';$('ch2').value=doctor.ch2||'';$('ch3').value=doctor.ch3||'';say(doctor.info?'':'শুরুতে "ডাক্তার" ট্যাবে আপনার তথ্য দিন।');$('save').disabled=$('dsave').disabled=false}
 home();if(!$('find').hidden)list()}
@@ -448,6 +484,7 @@ async function token(){if(s&&Date.now()>s.exp)await auth('refresh_token',{refres
 return{
 recover:email=>call('/auth/v1/recover?redirect_to='+encodeURIComponent(PUBLIC_URL),{method:'POST',body:JSON.stringify({email})}),
 setPassword:async(password,t)=>call('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})},t||await token()),
+site:()=>call('/rest/v1/rpc/get_site',{method:'POST',body:'{}'}),
 shared:t=>call('/rest/v1/rpc/get_shared',{method:'POST',body:JSON.stringify({t})}),
 auth:{signInWithPassword:c=>auth('password',c),
 signOut:async()=>{const t=await token();if(t)await call('/auth/v1/logout',{method:'POST'},t);keep(null)},
@@ -499,9 +536,14 @@ for(const k of ['ptop','pbot','padsize'])$(k).parentElement.hidden=!pad}
 for(const k of Object.keys(prefs)){const e=$(k),c=e.type==='checkbox';e[c?'checked':'value']=prefs[k];
 e.onchange=()=>{prefs[k]=c?e.checked:e.value;try{localStorage.setItem('rx-prefs',JSON.stringify(prefs))}catch(x){}applyPrefs()}}
 applyPrefs();
-if(location.hash.startsWith('#v=')){
+if(location.hash==='#site'){
+$('app').hidden=false;document.querySelectorAll('nav,#out,#sform').forEach(e=>e.remove());
+for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='site';
+$('title').textContent='চেম্বার';$('sub').textContent='';say('লোড হচ্ছে…');
+makeClient(SUPABASE_URL,SUPABASE_KEY).site().then(({data,error})=>{if(error)return say('লোড হয়নি। একটু পরে চেষ্টা করুন।');if(!data)return say('ওয়েবসাইটটি এখন বন্ধ আছে।');sitePage(data);say('')})}
+else if(location.hash.startsWith('#v=')){
 $('app').hidden=false;document.querySelectorAll('nav,#out,#back,#again,#del,#fix').forEach(e=>e.remove());
-for(const s of ['home','write','find','doc','view','lib','scan','line','prof'])$(s).hidden=s!=='view';
+for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='view';
 $('title').textContent='Prescription';$('sub').textContent='শুধু দেখার জন্য';say('লোড হচ্ছে…');
 makeClient(SUPABASE_URL,SUPABASE_KEY).shared(location.hash.slice(3)).then(({data,error})=>{
 if(error)return say('লোড হয়নি। একটু পরে আবার চেষ্টা করুন।');
