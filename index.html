@@ -71,7 +71,8 @@ body.big{zoom:1.15}
 <main>
 <h1 id="title">CLINICA</h1><div id="sub">Doctor prescription &amp; patient records</div>
 <div id="msg" role="status">ডেটা লোড হচ্ছে…</div>
-<div id="login" class="noprint" hidden><div class="g"><label>ইমেইল<input id="em" type="email" autocomplete="username"></label><label>পাসওয়ার্ড<input id="pw" type="password" autocomplete="current-password"></label></div><p><button class="main" id="in">লগইন</button></p></div>
+<div id="login" class="noprint" hidden><div class="g"><label>ইমেইল<input id="em" type="email" autocomplete="username"></label><label>পাসওয়ার্ড<input id="pw" type="password" autocomplete="current-password"></label></div><p><button class="main" id="in">লগইন</button> <button id="forgot">পাসওয়ার্ড ভুলে গেছেন?</button></p></div>
+<div id="reset" class="card" hidden><h2>নতুন পাসওয়ার্ড দিন</h2><div class="g"><label>নতুন পাসওয়ার্ড<input id="r1" type="password" autocomplete="new-password"></label><label>আবার লিখুন<input id="r2" type="password" autocomplete="new-password"></label></div><p><button class="main" id="rset">পাসওয়ার্ড সেট করুন</button></p></div>
 <div id="app" hidden>
 <p class="noprint top"><button id="out">লগআউট</button></p>
 <nav><i>C</i><button data-t="home" class="on">⌂<small>Home</small></button><button data-t="find">◎<small>Patients</small></button><button data-t="write">✚<small>New Rx</small></button><button data-t="lib">▣<small>Medicine</small></button><button data-t="scan">▦<small>Scan</small></button><button data-t="line">◷<small>Timeline</small></button><button data-t="doc">☺<small>Profile</small></button></nav>
@@ -128,6 +129,8 @@ body.big{zoom:1.15}
 </section>
 
 <section id="doc" hidden>
+<div class="card"><h2>ব্যাকআপ</h2><button id="backup">সব রেকর্ড ডাউনলোড করুন</button></div>
+<div class="card"><h2>পাসওয়ার্ড বদল</h2><div class="g"><label>বর্তমান পাসওয়ার্ড<input id="p0" type="password" autocomplete="current-password"></label><label>নতুন পাসওয়ার্ড<input id="p1" type="password" autocomplete="new-password"></label><label>আবার লিখুন<input id="p2" type="password" autocomplete="new-password"></label></div><p><button id="pchange">পাসওয়ার্ড বদলান</button></p></div>
 <div class="card g"><label><input type="checkbox" id="dark" style="width:auto"> ডার্ক মোড</label><label><input type="checkbox" id="big" style="width:auto"> বড় অক্ষর</label></div>
 <label>বাংলায় নাম ও যোগ্যতা (প্রথম লাইনে নাম)<textarea id="dinfo" rows="7"></textarea></label>
 <label>ইংরেজিতে নাম, যোগ্যতা, BMDC রেজি.<textarea id="den" rows="7"></textarea></label>
@@ -325,6 +328,8 @@ if(res.data)keep({access:res.data.access_token,refresh:res.data.refresh_token,ex
 else if(type==='refresh_token'&&res.error.status<500)keep(null);return res}
 async function token(){if(s&&Date.now()>s.exp)await auth('refresh_token',{refresh_token:s.refresh});return s&&s.access}
 return{
+recover:email=>call('/auth/v1/recover?redirect_to='+encodeURIComponent(PUBLIC_URL),{method:'POST',body:JSON.stringify({email})}),
+setPassword:async(password,t)=>call('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})},t||await token()),
 shared:t=>call('/rest/v1/rpc/get_shared',{method:'POST',body:JSON.stringify({t})}),
 auth:{signInWithPassword:c=>auth('password',c),
 signOut:async()=>{const t=await token();if(t)await call('/auth/v1/logout',{method:'POST'},t);keep(null)},
@@ -338,7 +343,7 @@ const all=[];
 for(let from=0;;from+=1000){const{data,error}=await sb.from('records').select('data').order('id').range(from,from+999);
 if(error)return say('ডেটা লোড হয়নি: '+error.message);all.push(...data.map(x=>x.data));if(data.length<1000)break}
 const items=new Map(all.map(d=>[d.type==='rx'?'rx'+d.at:d.type==='drug'?d.id:d.type,d]));
-store={del:async id=>{const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);loaded([...items.values()])},put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error)throw error;items.set(id,v);loaded([...items.values()])}};
+store={all:()=>[...items.values()],del:async id=>{const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);loaded([...items.values()])},put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error)throw error;items.set(id,v);loaded([...items.values()])}};
 $('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');loaded([...items.values()])}
 let prefs={psize:'A4',padsize:'A4',ptop:45,pbot:25,dark:false,big:false};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('rx-prefs')))}catch(e){}
@@ -360,9 +365,25 @@ if(error)return say('লোড হয়নি। একটু পরে আব�
 if(!data){$('view').hidden=true;return say('প্রেসক্রিপশনটি পাওয়া যায়নি বা মুছে ফেলা হয়েছে।')}
 render(data);say('')})}
 else{const sb=makeClient(SUPABASE_URL,SUPABASE_KEY);
+const badPw=(a,b)=>a.length<8?'পাসওয়ার্ড অন্তত ৮ অক্ষরের হতে হবে।':a!==b?'দুই ঘরের পাসওয়ার্ড মিলছে না।':'';
+const hash=new URLSearchParams(location.hash.slice(1)),recovery=hash.get('type')==='recovery'?hash.get('access_token'):null;
+if(hash.size)history.replaceState(null,'',location.pathname);
+$('forgot').onclick=async()=>{const email=$('em').value.trim();if(!email)return say('আগে ইমেইল লিখুন, তারপর চাপুন।');say('পাঠানো হচ্ছে…');
+const{error}=await sb.recover(email);say(error?'পাঠানো যায়নি: '+error.message:'অ্যাকাউন্টটি থাকলে রিসেট লিংক ইমেইলে যাবে। Spam ফোল্ডারও দেখুন।')};
+$('rset').onclick=async()=>{const bad=badPw($('r1').value,$('r2').value);if(bad)return say(bad);
+const{error}=await sb.setPassword($('r1').value,recovery);if(error)return say('বদলানো যায়নি: '+error.message);
+await sb.auth.signOut();$('reset').hidden=true;$('login').hidden=false;say('পাসওয়ার্ড বদলেছে। নতুনটি দিয়ে লগইন করুন।')};
+$('pchange').onclick=async()=>{const bad=badPw($('p1').value,$('p2').value);if(bad)return say(bad);
+const{data}=await sb.auth.getSession(),email=data.session&&JSON.parse(decodeURIComponent(escape(atob(data.session.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))).email;
+const check=await sb.auth.signInWithPassword({email,password:$('p0').value});if(check.error)return say('বর্তমান পাসওয়ার্ড মেলেনি বা সংযোগ নেই।');
+const{error}=await sb.setPassword($('p1').value);if(error)return say('বদলানো যায়নি: '+error.message);
+for(const id of ['p0','p1','p2'])$(id).value='';say('পাসওয়ার্ড বদলেছে।')};
+$('backup').onclick=()=>{if(!store)return;const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store.all(),null,1)],{type:'application/json'}));
+a.download='prescription-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('ব্যাকআপ ডাউনলোড হচ্ছে।')};
 $('in').onclick=async()=>{say('লগইন হচ্ছে…');const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)return say('লগইন হয়নি: '+error.message);start(sb)};
 $('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
-sb.auth.getSession().then(({data})=>{if(data.session)start(sb);else{$('login').hidden=false;say('')}})}
+if(recovery){$('reset').hidden=false;say('')}
+else sb.auth.getSession().then(({data})=>{if(data.session)start(sb);else{$('login').hidden=false;say(hash.get('error')?'রিসেট লিংকটি মেয়াদোত্তীর্ণ বা ভুল। আবার চেষ্টা করুন।':'')}})}
 </script>
 </body>
 </html>
