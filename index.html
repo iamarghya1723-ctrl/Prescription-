@@ -133,6 +133,7 @@ nav i{background:var(--acc)}nav button{background:none;color:var(--mute)}nav but
 <button id="add">+ ওষুধ যোগ করুন</button>
 <div class="g" style="margin-top:10px">
 <label>বিশেষ উপদেশ<textarea id="advice" rows="2"></textarea></label>
+<label>চেম্বার<select id="chno"></select></label>
 <label>প্রিন্টের ভাষা<select id="lang"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
 <label>ফি (টাকা, প্রিন্টে আসবে না)<input id="fee" inputmode="numeric"></label>
 <label>ফলো-আপের তারিখ<input id="fdate" type="date"></label>
@@ -153,6 +154,7 @@ nav i{background:var(--acc)}nav button{background:none;color:var(--mute)}nav but
 <label>বাংলায় নাম ও যোগ্যতা (প্রথম লাইনে নাম)<textarea id="dinfo" rows="7"></textarea></label>
 <label>ইংরেজিতে নাম, যোগ্যতা, BMDC রেজি.<textarea id="den" rows="7"></textarea></label>
 <label>চেম্বারের ঠিকানা, সময়, সিরিয়াল নম্বর<textarea id="chamber" rows="3"></textarea></label>
+<label>দ্বিতীয় চেম্বার (নাম প্রথম লাইনে)<textarea id="ch2" rows="3"></textarea></label><label>তৃতীয় চেম্বার<textarea id="ch3" rows="3"></textarea></label>
 <div class="g"><label>লোগো<input type="file" accept="image/*" id="flogo"></label><label>স্বাক্ষর<input type="file" accept="image/*" id="fsign"></label></div>
 <p><button class="main" id="dsave" disabled>তথ্য সংরক্ষণ করুন</button></p>
 </section>
@@ -253,7 +255,7 @@ const on=d=>live.filter(r=>r.date===d),inMonth=m=>live.filter(r=>r.date.slice(3)
 const diff=(a,b,w)=>a===b?w+'র সমান':(a>b?'▲ ':'▼ ')+Math.abs(a-b)+' '+w+'র তুলনায়';
 $('today').textContent=now.toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 $('hello').textContent=(doctor.info||'স্বাগতম').split('\n')[0];
-$('hours').textContent=(doctor.chamber||'').split('\n').slice(0,2).join(' • ');
+$('hours').textContent=chamberText().split('\n').slice(0,2).join(' • ');
 $('k1').textContent=people(on(t));$('k1c').textContent=diff(people(on(t)),people(on(y)),'গতকাল');
 $('k2').textContent=sum(on(t));$('k2c').textContent=diff(sum(on(t)),sum(on(y)),'গতকাল');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),td=iso(now),end=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
@@ -324,7 +326,7 @@ $('save').onclick=async()=>{const r=collect();
 if(!r.name||!r.meds.length)return say('রোগীর নাম ও অন্তত একটি ওষুধ লিখুন।');
 const now=new Date();let used=null;
 if(!r.pid){if(!parseInt(norm(r.age),10)||phoneKey(r.phone).length<5)return say('নতুন রোগীর আইডির জন্য বয়স ও মোবাইল নম্বর লিখুন।');used=nextNo();r.pid=makeId(r,used)}
-Object.assign(r,{token:crypto.randomUUID(),type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',docEn:doctor.en||'',chamber:doctor.chamber||''});
+Object.assign(r,{token:crypto.randomUUID(),type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',docEn:doctor.en||'',chamber:chamberText()});
 const old=editing;if(old){r.date=old.date;r.ver=(old.ver||1)+1;r.prevAt=old.at}
 $('save').disabled=true;
 try{await store.put('rx'+r.at,r);if(old)await store.put('rx'+old.at,{...old,replaced:r.at}).catch(()=>say('পুরনোটি চিহ্নিত হয়নি।'));if(used!==null)await store.put('seq',{type:'seq',n:used+1}).catch(()=>{});fill({});show(r);say('সংরক্ষিত হয়েছে।')}
@@ -334,15 +336,15 @@ $('save').disabled=false};
 const pics={};
 for(const k of ['logo','sign'])$('f'+k).onchange=async e=>{try{const im=await createImageBitmap(e.target.files[0]),f=Math.min(1,300/Math.max(im.width,im.height)),c=el('canvas');
 c.width=im.width*f;c.height=im.height*f;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pics[k]=c.toDataURL('image/png');say('ছবি নেওয়া হয়েছে। "তথ্য সংরক্ষণ করুন" চাপুন।')}catch(x){say('ছবিটি পড়া যায়নি।')}};
-$('dsave').onclick=async()=>{const d={type:'doctor',logo:pics.logo||doctor.logo||'',sign:pics.sign||doctor.sign||'',info:$('dinfo').value,en:$('den').value,chamber:$('chamber').value};
+$('dsave').onclick=async()=>{const d={type:'doctor',logo:pics.logo||doctor.logo||'',sign:pics.sign||doctor.sign||'',info:$('dinfo').value,en:$('den').value,chamber:$('chamber').value,ch2:$('ch2').value,ch3:$('ch3').value};
 try{await store.put('doctor',d);say('ডাক্তারের তথ্য সংরক্ষিত হয়েছে।')}catch(e){say('সংরক্ষণ হয়নি। আবার চেষ্টা করুন।')}};
 
 let first=true;
 function loaded(items){rx=items.filter(i=>i.type==='rx').sort((a,b)=>b.at-a.at);
-doctor=items.find(i=>i.type==='doctor')||{};
+doctor=items.find(i=>i.type==='doctor')||{};chambers();
 drugs=items.filter(i=>i.type==='drug');
 seqSaved=(items.find(i=>i.type==='seq')||{}).n||0;
-if(first){first=false;$('dinfo').value=doctor.info||'';$('den').value=doctor.en||'';$('chamber').value=doctor.chamber||'';say(doctor.info?'':'শুরুতে "ডাক্তার" ট্যাবে আপনার তথ্য দিন।');$('save').disabled=$('dsave').disabled=false}
+if(first){first=false;$('dinfo').value=doctor.info||'';$('den').value=doctor.en||'';$('chamber').value=doctor.chamber||'';$('ch2').value=doctor.ch2||'';$('ch3').value=doctor.ch3||'';say(doctor.info?'':'শুরুতে "ডাক্তার" ট্যাবে আপনার তথ্য দিন।');$('save').disabled=$('dsave').disabled=false}
 home();if(!$('find').hidden)list()}
 
 fill({});
@@ -370,13 +372,38 @@ from:table=>({
 select:col=>({order:o=>({range:async(a,b)=>call(`/rest/v1/${table}?select=${col}&order=${o}&offset=${a}&limit=${b-a+1}`,{},await token())})}),
 remove:async id=>call('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),{method:'DELETE'},await token()),
 upsert:async row=>call('/rest/v1/'+table,{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(row)},await token())})}}
+const chamberText=()=>doctor[$('chno').value]||doctor.chamber||'';
+function chambers(){const sel=$('chno');let want=sel.value;try{want=want||localStorage.getItem('rx-chamber')}catch(e){}
+sel.textContent='';for(const k of ['chamber','ch2','ch3']){if(!doctor[k])continue;const o=el('option',doctor[k].split('\n')[0]);o.value=k;sel.append(o)}
+if(want&&doctor[want])sel.value=want}
+$('chno').onchange=()=>{try{localStorage.setItem('rx-chamber',$('chno').value)}catch(e){}home()};
+// --- অফলাইন: ফোনে কপি রাখা ও পরে পাঠানো
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const keyOf=d=>d.type==='rx'?'rx'+d.at:d.type==='drug'?d.id:d.type;
+const pending=()=>Object.keys(read('rx-queue',{})).length;
+let syncing=false;
+async function sync(sb){if(syncing)return;syncing=true;
+for(const[id,data]of Object.entries(read('rx-queue',{}))){const{error}=await sb.from('records').upsert({id,data});if(error)break;
+const q=read('rx-queue',{});if(JSON.stringify(q[id])===JSON.stringify(data))delete q[id];localStorage.setItem('rx-queue',JSON.stringify(q))}
+syncing=false}
 async function start(sb){
-const all=[];
+await sync(sb);
+let all=[],offline=false;
 for(let from=0;;from+=1000){const{data,error}=await sb.from('records').select('data').order('id').range(from,from+999);
-if(error)return say('ডেটা লোড হয়নি: '+error.message);all.push(...data.map(x=>x.data));if(data.length<1000)break}
-const items=new Map(all.map(d=>[d.type==='rx'?'rx'+d.at:d.type==='drug'?d.id:d.type,d]));
-store={all:()=>[...items.values()],del:async id=>{const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);loaded([...items.values()])},put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error)throw error;items.set(id,v);loaded([...items.values()])}};
-$('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');loaded([...items.values()])}
+if(error){if(error.status)return say('ডেটা লোড হয়নি: '+error.message);offline=true;break}
+all.push(...data.map(x=>x.data));if(data.length<1000)break}
+if(offline){all=read('rx-cache',null);if(!all)return say('ইন্টারনেট নেই, ফোনে আগের কোনো কপিও নেই।')}
+const items=new Map(all.map(d=>[keyOf(d),d]));
+for(const[id,d]of Object.entries(read('rx-queue',{})))items.set(id,d);
+const refresh=()=>{try{localStorage.setItem('rx-cache',JSON.stringify([...items.values()]))}catch(e){}loaded([...items.values()])};
+store={all:()=>[...items.values()],
+del:async id=>{if(pending())await sync(sb);if(pending())throw Error('offline');const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);refresh()},
+put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error&&error.status)throw error;
+const q=read('rx-queue',{});if(error)q[id]=v;else delete q[id];localStorage.setItem('rx-queue',JSON.stringify(q));
+items.set(id,v);refresh();if(error)setTimeout(()=>say('অফলাইনে ফোনে রাখা হয়েছে। বাকি: '+pending()),0)}};
+window.addEventListener?.('online',async()=>{await sync(sb);say(pending()?'কিছু রেকর্ড এখনো পাঠানো যায়নি।':'সব রেকর্ড সার্ভারে জমা হয়েছে।')});
+$('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');refresh();
+if(offline||pending())say((offline?'অফলাইন মোড। ':'')+'পাঠানো বাকি: '+pending())}
 let prefs={psize:'A4',padsize:'A4',ptop:45,pbot:25,dark:false,big:false};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('rx-prefs')))}catch(e){}
 const pageStyle=el('style');document.head.append(pageStyle);
@@ -413,9 +440,11 @@ for(const id of ['p0','p1','p2'])$(id).value='';say('পাসওয়ার্
 $('backup').onclick=()=>{if(!store)return;const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store.all(),null,1)],{type:'application/json'}));
 a.download='prescription-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('ব্যাকআপ ডাউনলোড হচ্ছে।')};
 $('in').onclick=async()=>{say('লগইন হচ্ছে…');const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)return say('লগইন হয়নি: '+error.message);start(sb)};
-$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('out').onclick=async()=>{if(pending()){await sync(sb);if(pending())return say('ইন্টারনেটে যুক্ত হয়ে বাকি রেকর্ড পাঠানোর পর লগআউট করুন।')}
+await sb.auth.signOut();try{localStorage.removeItem('rx-cache');localStorage.removeItem('rx-queue')}catch(e){}location.reload()};
 if(recovery){$('reset').hidden=false;say('')}
 else sb.auth.getSession().then(({data})=>{if(data.session)start(sb);else{$('login').hidden=false;say(hash.get('error')?'রিসেট লিংকটি মেয়াদোত্তীর্ণ বা ভুল। আবার চেষ্টা করুন।':'')}})}
+if(location.protocol==='https:')navigator.serviceWorker?.register('/sw.js');
 </script>
 </body>
 </html>
