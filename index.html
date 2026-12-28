@@ -173,7 +173,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--acc)}.center{text-ali
 <main>
 <h1 id="title">CLINICA</h1><div id="sub">Doctor prescription &amp; patient records</div>
 <div id="msg" role="status">ডেটা লোড হচ্ছে…</div>
-<div id="login" class="noprint" hidden><div class="g"><label>ইমেইল<input id="em" type="email" autocomplete="username"></label><label>পাসওয়ার্ড<input id="pw" type="password" autocomplete="current-password"></label></div><p><button class="main" id="in">লগইন</button> <button id="forgot">পাসওয়ার্ড ভুলে গেছেন?</button></p></div>
+<div id="login" class="noprint" hidden><div class="g"><label>ইমেইল<input id="em" type="email" autocomplete="username"></label><label>পাসওয়ার্ড<input id="pw" type="password" autocomplete="current-password"></label></div><p><button class="main" id="in">লগইন</button> <button id="pklogin">👆 আঙুলের ছাপ দিয়ে ঢুকুন</button> <button id="forgot">পাসওয়ার্ড ভুলে গেছেন?</button></p></div>
 <div id="reset" class="card" hidden><h2>নতুন পাসওয়ার্ড দিন</h2><div class="g"><label>নতুন পাসওয়ার্ড<input id="r1" type="password" autocomplete="new-password"></label><label>আবার লিখুন<input id="r2" type="password" autocomplete="new-password"></label></div><p><button class="main" id="rset">পাসওয়ার্ড সেট করুন</button></p></div>
 <div id="app" hidden>
 <p class="noprint top"><button id="out">লগআউট</button></p>
@@ -249,6 +249,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--acc)}.center{text-ali
 <div class="dp card" hidden><h2>চেম্বার</h2><div class="g"><label>প্রধান চেম্বার<textarea id="chamber" rows="5"></textarea></label><label>দ্বিতীয় চেম্বার<textarea id="ch2" rows="5"></textarea></label><label>তৃতীয় চেম্বার<textarea id="ch3" rows="5"></textarea></label></div></div>
 <div class="dp card" hidden><h2>ছবি, লোগো ও স্বাক্ষর</h2><div class="g"><div class="up"><img id="pvphoto" alt="" hidden><label>আপনার ছবি<input type="file" accept="image/*" id="fphoto"></label></div><div class="up"><img id="pvlogo" alt="" hidden><label>লোগো<input type="file" accept="image/*" id="flogo"></label></div><div class="up"><img id="pvsign" alt="" hidden><label>স্বাক্ষর<input type="file" accept="image/*" id="fsign"></label></div></div></div>
 <div class="dp" hidden><div class="card g"><label><input type="checkbox" id="dark" style="width:auto"> ডার্ক মোড</label><label><input type="checkbox" id="big" style="width:auto"> বড় অক্ষর</label></div>
+<div class="card"><h2>আঙুলের ছাপ (Passkey)</h2><p>এই ডিভাইস একবার যুক্ত করলে পরে পাসওয়ার্ড লাগবে না। শুধু নিজের ডিভাইস যুক্ত করুন।</p><button class="main" id="pkadd">এই ডিভাইস যুক্ত করুন</button><div id="pklist"></div></div>
 <div class="card"><h2>পাসওয়ার্ড বদল</h2><div class="g"><label>বর্তমান পাসওয়ার্ড<input id="p0" type="password" autocomplete="current-password"></label><label>নতুন পাসওয়ার্ড<input id="p1" type="password" autocomplete="new-password"></label><label>আবার লিখুন<input id="p2" type="password" autocomplete="new-password"></label></div><p><button id="pchange">পাসওয়ার্ড বদলান</button></p></div>
 <div class="card"><h2>ব্যাকআপ</h2><button id="backup">সব রেকর্ড ডাউনলোড করুন</button></div></div>
 <p><button class="main" id="dsave" disabled>তথ্য সংরক্ষণ করুন</button></p>
@@ -564,6 +565,8 @@ if(res.data)keep({access:res.data.access_token,refresh:res.data.refresh_token,ex
 else if(type==='refresh_token'&&res.error.status<500)keep(null);return res}
 async function token(){if(s&&Date.now()>s.exp)await auth('refresh_token',{refresh_token:s.refresh});return s&&s.access}
 return{
+session:async()=>{await token();return s},
+adopt:x=>keep({access:x.access_token,refresh:x.refresh_token,exp:Date.now()+(x.expires_in-60)*1000}),
 recover:email=>call('/auth/v1/recover?redirect_to='+encodeURIComponent(PUBLIC_URL),{method:'POST',body:JSON.stringify({email})}),
 setPassword:async(password,t)=>call('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})},t||await token()),
 site:()=>call('/rest/v1/rpc/get_site',{method:'POST',body:'{}'}),
@@ -636,6 +639,22 @@ else{const sb=makeClient(SUPABASE_URL,SUPABASE_KEY);
 const badPw=(a,b)=>a.length<8?'পাসওয়ার্ড অন্তত ৮ অক্ষরের হতে হবে।':a!==b?'দুই ঘরের পাসওয়ার্ড মিলছে না।':'';
 const hash=new URLSearchParams(location.hash.slice(1)),recovery=hash.get('type')==='recovery'?hash.get('access_token'):null;
 if(hash.size)history.replaceState(null,'',location.pathname);
+// Passkey-র জন্য Supabase-এর অফিসিয়াল লাইব্রেরি
+let libLoad=null,pkc=null;
+const passkeyClient=()=>libLoad||(libLoad=new Promise((ok,no)=>{const j=el('script');j.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js';
+j.onload=()=>ok(pkc=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{experimental:{passkey:true},persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}));
+j.onerror=()=>{libLoad=null;no(Error('লাইব্রেরি লোড হয়নি। ইন্টারনেট দেখুন।'))};document.head.append(j)}));
+passkeyClient().catch(()=>{});
+const pkFail=e=>say(e.code==='passkey_disabled'?'Supabase-এ Passkey চালু হয়নি।':e.code==='webauthn_credential_exists'?'এই ডিভাইস আগেই যুক্ত আছে।':e.name==='NotAllowedError'?'বাতিল হয়েছে।':'হয়নি: '+e.message);
+async function signedClient(){const c=await passkeyClient(),x=await sb.session();if(!x)throw Error('আবার পাসওয়ার্ড দিয়ে লগইন করুন।');
+const{error}=await c.auth.setSession({access_token:x.access,refresh_token:x.refresh});if(error)throw error;return c}
+async function pkList(){const box=$('pklist');try{const c=await signedClient(),{data,error}=await c.auth.passkey.list();if(error)throw error;box.textContent='';
+for(const k of data){const d=el('div',null,'row'),b=el('button','সরান');b.onclick=async()=>{if(!confirm('এই passkey সরাবেন?'))return;const r=await c.auth.passkey.delete({passkeyId:k.id});if(r.error)return pkFail(r.error);pkList()};
+d.append(el('span',(k.friendly_name||'Passkey')+' • '+new Date(k.created_at).toLocaleDateString('en-GB')),b);box.append(d)}
+if(!data.length)box.textContent='এখনো কোনো ডিভাইস যুক্ত নেই।'}catch(e){box.textContent='তালিকা দেখা যাচ্ছে না।'}}
+document.querySelectorAll('[data-d="3"]').forEach(b=>b.addEventListener('click',pkList));
+$('pkadd').onclick=async()=>{try{const c=await signedClient(),{error}=await c.auth.registerPasskey();if(error)throw error;say('ডিভাইস যুক্ত হয়েছে।');pkList()}catch(e){pkFail(e)}};
+$('pklogin').onclick=async()=>{try{const c=await passkeyClient(),{data,error}=await c.auth.signInWithPasskey();if(error)throw error;sb.adopt(data.session);location.reload()}catch(e){pkFail(e)}};
 $('forgot').onclick=async()=>{const email=$('em').value.trim();if(!email)return say('আগে ইমেইল লিখুন, তারপর চাপুন।');say('পাঠানো হচ্ছে…');
 const{error}=await sb.recover(email);say(error?'পাঠানো যায়নি: '+error.message:'অ্যাকাউন্টটি থাকলে রিসেট লিংক ইমেইলে যাবে। Spam ফোল্ডারও দেখুন।')};
 $('rset').onclick=async()=>{const bad=badPw($('r1').value,$('r2').value);if(bad)return say(bad);
