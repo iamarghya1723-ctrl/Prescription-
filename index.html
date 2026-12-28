@@ -168,7 +168,8 @@ function timeline(){const box=$('tl');box.textContent='';for(const r of rx.slice
 if(!rx.length)box.textContent='এখনো কোনো তথ্য নেই।'}
 let stream=null;
 function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true}
-function openId(id){if(!rx.some(r=>norm(r.pid)===norm(id)))return say('এই আইডির রোগী পাওয়া যায়নি।');$('q').value=id;tab('find')}
+function openId(id){const t=String(id).split('#v=')[1];if(t){const r=rx.find(x=>x.token===t);return r?show(r):say('এই প্রেসক্রিপশনটি পাওয়া যায়নি।')}
+if(!rx.some(r=>norm(r.pid)===norm(id)))return say('এই আইডির রোগী পাওয়া যায়নি।');$('q').value=id;tab('find')}
 $('openid').onclick=()=>openId($('sid').value);
 $('startcam').onclick=async()=>{if(!window.BarcodeDetector)return say('এই ব্রাউজারে স্ক্যান চলে না। আইডি লিখে খুঁজুন।');
 try{stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('cam');v.srcObject=stream;v.hidden=false;await v.play();
@@ -184,7 +185,9 @@ if(!rx.length)box.textContent='এখনো কোনো প্রেসক্�
 $('medlist').textContent='';for(const n of new Set(rx.flatMap(r=>r.meds.map(m=>m.n)))){const o=el('option');o.value=n;$('medlist').append(o)}}
 $('q').oninput=list;
 
-function show(r){current=r;const P=$('paper');P.textContent='';
+const PUBLIC_URL='https://prescription-gules-two.vercel.app/';
+function show(r){render(r);tab('view');window.scrollTo(0,0)}
+function render(r){current=r;const P=$('paper');P.textContent='';
 const h=el('div',null,'head');for(const t of [r.doctor||doctor.info,r.docEn||doctor.en]){const d=el('div'),[n,...more]=String(t||'').split('\n');d.append(el('strong',n),el('div',more.join('\n')));h.append(d)}
 const pt=el('div',null,'pt');[['Name',r.name],['Age',r.age],['Sex',r.sex],['Weight',r.weight&&r.weight+' kg'],['ID',r.pid],['Phone',r.phone],['Date',r.date]].forEach(([k,v])=>v&&pt.append(el('span',k+': '+v)));
 const body=el('div',null,'body'),L=el('div'),R=el('div');
@@ -193,9 +196,9 @@ const ol=el('ol');for(const m of r.meds)ol.append(el('li',m.n+'\n'+[m.d,m.t,m.i]
 R.append(el('b','Rx'),ol);if(r.advice)R.append(el('b','উপদেশ'),el('div',r.advice));if(r.follow)R.append(el('b','ফলো-আপ'),el('div',r.follow));
 body.append(L,R);
 const ft=el('div',null,'foot'),qr=el('div');
-if(window.qrcode){const c=qrcode(0,'M');c.addData(r.pid);c.make();qr.innerHTML=c.createImgTag(3,6)}
+if(window.qrcode){const c=qrcode(0,'M');c.addData(r.token&&!r.draft?PUBLIC_URL+'#v='+r.token:r.pid);c.make();qr.innerHTML=c.createImgTag(3,6)}
 qr.append(el('div',r.pid));ft.append(qr,el('div','_______________\nস্বাক্ষর'));ft.lastChild.style.whiteSpace='pre-line';
-if(r.draft)P.append(el('h2','খসড়া: এখনো ইস্যু হয়নি'));$('again').hidden=!!r.draft;$('pr').hidden=!!r.draft;$('del').hidden=!!r.draft;P.append(h,pt,body,ft,el('div',r.chamber||doctor.chamber||'','chm'));tab('view');window.scrollTo(0,0)}
+if(r.draft)P.append(el('h2','খসড়া: এখনো ইস্যু হয়নি'));for(const id of ['again','pr','del'])if($(id))$(id).hidden=!!r.draft;P.append(h,pt,body,ft,el('div',r.chamber||doctor.chamber||'','chm'))}
 $('del').onclick=async()=>{const r=current;if(!confirm(r.name+' ('+r.pid+') এর '+r.date+' তারিখের প্রেসক্রিপশনটি স্থায়ীভাবে ডিলিট করবেন?'))return;
 try{if(seriesNo(r.pid)>=0)await store.put('seq',{type:'seq',n:nextNo()});await store.del('rx'+r.at);tab('find');say('প্রেসক্রিপশনটি ডিলিট হয়েছে।')}
 catch(e){say('ডিলিট হয়নি। আবার চেষ্টা করুন।')}};
@@ -219,7 +222,7 @@ $('save').onclick=async()=>{const r=collect();
 if(!r.name||!r.meds.length)return say('রোগীর নাম ও অন্তত একটি ওষুধ লিখুন।');
 const now=new Date();let used=null;
 if(!r.pid){if(!parseInt(norm(r.age),10)||phoneKey(r.phone).length<5)return say('নতুন রোগীর আইডির জন্য বয়স ও মোবাইল নম্বর লিখুন।');used=nextNo();r.pid=makeId(r,used)}
-Object.assign(r,{type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',docEn:doctor.en||'',chamber:doctor.chamber||''});
+Object.assign(r,{token:crypto.randomUUID(),type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',docEn:doctor.en||'',chamber:doctor.chamber||''});
 $('save').disabled=true;
 try{await store.put('rx'+r.at,r);if(used!==null)await store.put('seq',{type:'seq',n:used+1}).catch(()=>{});fill({});show(r);say('সংরক্ষিত হয়েছে।')}
 catch(e){say('সংরক্ষণ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।')}
@@ -250,6 +253,7 @@ if(res.data)keep({access:res.data.access_token,refresh:res.data.refresh_token,ex
 else if(type==='refresh_token'&&res.error.status<500)keep(null);return res}
 async function token(){if(s&&Date.now()>s.exp)await auth('refresh_token',{refresh_token:s.refresh});return s&&s.access}
 return{
+shared:t=>call('/rest/v1/rpc/get_shared',{method:'POST',body:JSON.stringify({t})}),
 auth:{signInWithPassword:c=>auth('password',c),
 signOut:async()=>{const t=await token();if(t)await call('/auth/v1/logout',{method:'POST'},t);keep(null)},
 getSession:async()=>({data:{session:await token()}})},
@@ -264,7 +268,15 @@ if(error)return say('ডেটা লোড হয়নি: '+error.message);al
 const items=new Map(all.map(d=>[d.type==='rx'?'rx'+d.at:d.type,d]));
 store={del:async id=>{const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);loaded([...items.values()])},put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error)throw error;items.set(id,v);loaded([...items.values()])}};
 $('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');loaded([...items.values()])}
-{const sb=makeClient(SUPABASE_URL,SUPABASE_KEY);
+if(location.hash.startsWith('#v=')){
+$('app').hidden=false;document.querySelectorAll('nav,#out,#back,#again,#del').forEach(e=>e.remove());
+for(const s of ['home','write','find','doc','view','lib','scan','line'])$(s).hidden=s!=='view';
+$('title').textContent='Prescription';$('sub').textContent='শুধু দেখার জন্য';say('লোড হচ্ছে…');
+makeClient(SUPABASE_URL,SUPABASE_KEY).shared(location.hash.slice(3)).then(({data,error})=>{
+if(error)return say('লোড হয়নি। একটু পরে আবার চেষ্টা করুন।');
+if(!data){$('view').hidden=true;return say('প্রেসক্রিপশনটি পাওয়া যায়নি বা মুছে ফেলা হয়েছে।')}
+render(data);say('')})}
+else{const sb=makeClient(SUPABASE_URL,SUPABASE_KEY);
 $('in').onclick=async()=>{say('লগইন হচ্ছে…');const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)return say('লগইন হয়নি: '+error.message);start(sb)};
 $('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 sb.auth.getSession().then(({data})=>{if(data.session)start(sb);else{$('login').hidden=false;say('')}})}
