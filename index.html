@@ -102,6 +102,27 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 .sc.main{background:var(--acc);color:#fff}.pre{white-space:pre-line}.dimg{width:110px;height:130px;object-fit:cover;border-radius:14px}
 .call{display:block;text-align:center;background:var(--acc);color:#fff;padding:14px;border-radius:12px;text-decoration:none;font-weight:700}
 .vc{display:flex;gap:10px;justify-content:space-between;align-items:center;width:3.5in;max-width:100%;min-height:2in;background:#fff;color:#10243a;border:1px solid #ccd6de;border-left:8px solid #0f766e;border-radius:10px;padding:12px;white-space:pre-line;font-size:11px;margin:auto}.vc strong{font-size:15px;color:#0f766e}
+/* motion & polish */
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto;flex:none}
+@media(min-width:900px){nav svg{margin:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}}@keyframes wide{from{transform:scaleX(0)}}
+section:not([hidden])>*,.pbody>*,.tri>*,.charts>*,.cols>*{animation:rise .4s cubic-bezier(.2,.7,.2,1) backwards}
+section>*:nth-child(2),.tri>:nth-child(2),.charts>:nth-child(2),.cols>:nth-child(2){animation-delay:.06s}
+section>*:nth-child(3),.tri>:nth-child(3),.charts>:nth-child(3){animation-delay:.12s}
+section>*:nth-child(n+4){animation-delay:.18s}
+#title{animation:rise .3s}
+.bars i{transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.7,.2,1)}.hbar i{transform-origin:left;animation:wide .7s}
+button,.card,.stats>div,input,textarea,select{transition:transform .18s,box-shadow .18s,background-color .18s,border-color .18s,color .18s}
+button:not(:disabled):active{transform:scale(.96)}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(hover:hover){.stats>div:hover,.card:hover{box-shadow:0 10px 28px #0f2a5c1a}.stats>div:hover,.ql button:hover{transform:translateY(-3px)}button.main:hover{box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 40%,transparent)}}
+#msg:empty{display:none}
+#msg:not(:empty){position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:max-content;max-width:88vw;background:#10243a;color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 10px 30px #0005;cursor:pointer;animation:toast .3s}
+@keyframes toast{from{opacity:0;transform:translate(-50%,16px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media print{*{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#10243a">
 </head>
@@ -113,7 +134,7 @@ nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f
 <div id="reset" class="card" hidden><h2>নতুন পাসওয়ার্ড দিন</h2><div class="g"><label>নতুন পাসওয়ার্ড<input id="r1" type="password" autocomplete="new-password"></label><label>আবার লিখুন<input id="r2" type="password" autocomplete="new-password"></label></div><p><button class="main" id="rset">পাসওয়ার্ড সেট করুন</button></p></div>
 <div id="app" hidden>
 <p class="noprint top"><button id="out">লগআউট</button></p>
-<nav><i>C</i><button data-t="home" class="on">⌂<small>Home</small></button><button data-t="find">◎<small>Patients</small></button><button data-t="write">✚<small>New Rx</small></button><button data-t="lib">▣<small>Medicine</small></button><button data-t="scan">▦<small>Scan</small></button><button data-t="line">◷<small>Timeline</small></button><button data-t="doc">☺<small>Profile</small></button><button data-t="tpl">📋<small>Template</small></button><button data-t="card">🪪<small>Card</small></button><button data-t="site">🌐<small>Website</small></button></nav>
+<nav><i>C</i><button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><small>Home</small></button><button data-t="find"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 8M18 15c3 1 4 3 4 6"/></svg><small>Patients</small></button><button data-t="write"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><small>New Rx</small></button><button data-t="lib"><svg viewBox="0 0 24 24"><path d="M10 3.5a4.5 4.5 0 016.5 6.5l-7 7A4.5 4.5 0 013 10.500zM7 7l7 7"/></svg><small>Medicine</small></button><button data-t="scan"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg><small>Scan</small></button><button data-t="line"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><small>Timeline</small></button><button data-t="doc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg><small>Profile</small></button><button data-t="tpl"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h6"/></svg><small>Template</small></button><button data-t="card"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/></svg><small>Card</small></button><button data-t="site"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><small>Website</small></button></nav>
 <section id="home">
 <div class="search"><input id="hq" placeholder="রোগী খুঁজুন: নাম, ফোন বা আইডি"><button data-go="scan">▦</button></div><div id="hres"></div>
 <div class="hero"><div><small id="today"></small><span>স্বাগতম,</span><b id="hello"></b><div id="hours"></div><button data-go="write">＋ নতুন প্রেসক্রিপশন</button></div><div class="doc">🩺</div></div>
@@ -536,6 +557,7 @@ for(const k of ['ptop','pbot','padsize'])$(k).parentElement.hidden=!pad}
 for(const k of Object.keys(prefs)){const e=$(k),c=e.type==='checkbox';e[c?'checked':'value']=prefs[k];
 e.onchange=()=>{prefs[k]=c?e.checked:e.value;try{localStorage.setItem('rx-prefs',JSON.stringify(prefs))}catch(x){}applyPrefs()}}
 applyPrefs();
+$('msg').onclick=()=>say('');
 if(location.hash==='#site'){
 $('app').hidden=false;document.querySelectorAll('nav,#out,#sform').forEach(e=>e.remove());
 for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='site';
