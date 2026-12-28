@@ -64,6 +64,26 @@ body.big{zoom:1.15}
 .bars{display:flex;align-items:flex-end;gap:6px}.bars div{flex:1;min-width:0;text-align:center;font-size:.65rem}
 .bars b,.bars span{display:block}.bars i{display:block;min-height:3px;border-radius:6px 6px 0 0;background:linear-gradient(#14b8a6,#0f766e)}
 .hbar{font-size:.8rem;margin-bottom:8px}.hbar i{display:block;height:7px;border-radius:5px;background:var(--acc)}
+/* dashboard */
+:root{--bg:#f5f8fd;--acc:#2563eb;--soft:#e8f0fe;--line:#e6ecf5;--deep:#0f2a5c}
+body{background:var(--bg)}
+nav{background:var(--card);border-right:1px solid var(--line)}
+nav i{background:var(--acc)}nav button{background:none;color:var(--mute)}nav button.on{background:var(--acc);color:#fff}
+@media(min-width:900px){nav{width:200px;align-items:stretch;padding:14px 12px}nav i{align-self:flex-start}nav button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:9px 12px}nav button small{font-size:.9rem}body.in main{padding-left:214px}main{max-width:1350px}}
+.card{border-radius:16px;box-shadow:0 4px 18px #2563eb0d;min-width:0}
+.hero{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#e3edff,#f4f8ff);color:#0f2a5c;box-shadow:none}
+.hero span{display:block;font-size:1.2rem}.hero b{color:#2563eb;font-size:1.7rem}.hero button{background:#2563eb;color:#fff}.doc{font-size:4.5rem}
+.stats .st{display:flex;gap:10px;align-items:center;border:1px solid var(--line)}
+.st em{font-style:normal;width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ql{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ql button{font-size:.72rem;padding:10px 2px;color:var(--ink)}.ql i{display:block;font-style:normal;font-size:1.4rem}
+.donut{width:130px;height:130px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center}.donut span{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.4rem;font-weight:700}
+.leg{display:flex;justify-content:space-between;border-left:4px solid;padding-left:8px;margin-top:4px;font-size:.82rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:6px}.cal button{padding:4px 0;border:0;border-radius:50%;background:none;color:var(--ink);font-weight:500}
+.cal button.has{background:var(--soft);color:var(--acc);font-weight:700}.cal button.now{background:var(--acc);color:#fff}
+#recent .row span{white-space:pre-line}
+:root[data-dark]{--bg:#0a1622;--line:#26415a;--soft:#17315a;--acc:#3b82f6}
+:root[data-dark] .hero{background:#15294a;color:#e8f0f6}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#10243a">
 </head>
@@ -77,15 +97,12 @@ body.big{zoom:1.15}
 <p class="noprint top"><button id="out">লগআউট</button></p>
 <nav><i>C</i><button data-t="home" class="on">⌂<small>Home</small></button><button data-t="find">◎<small>Patients</small></button><button data-t="write">✚<small>New Rx</small></button><button data-t="lib">▣<small>Medicine</small></button><button data-t="scan">▦<small>Scan</small></button><button data-t="line">◷<small>Timeline</small></button><button data-t="doc">☺<small>Profile</small></button></nav>
 <section id="home">
-<div class="hero"><small id="today"></small><b id="hello">স্বাগতম</b><div id="hours"></div><button data-go="write">✚ নতুন প্রেসক্রিপশন</button></div>
-<div class="search"><input id="hq" placeholder="আইডি, ফোন বা নাম দিয়ে রোগী খুঁজুন"><button data-go="scan">▦ QR</button></div>
-<div id="hres"></div>
-<div class="stats"><div style="--c:#14b8a6">আজকের রোগী<strong id="k1">0</strong><small id="k1c"></small></div><div style="--c:#4c7ddb">আজকের আয় (৳)<strong id="k2">0</strong><small id="k2c"></small></div><div style="--c:#e0a526">এ মাসের রোগী<strong id="k3">0</strong><small id="k3c"></small></div><div style="--c:#e0607a">মোট রোগী<strong id="k4">0</strong><small id="k4c"></small></div></div>
-<div class="charts"><div class="card"><h2>শেষ ৭ দিনের রোগী</h2><div id="g1" class="bars"></div></div>
-<div class="card"><h2>৬ মাসের আয় (৳)</h2><div id="g2" class="bars"></div></div>
-<div class="card"><h2>বেশি দেখা রোগ</h2><div id="g3"></div></div></div>
-<div class="cols"><div class="card"><h2>সাম্প্রতিক প্রেসক্রিপশন</h2><div id="recent"></div></div>
-<div class="card"><h2>মাসিক রিপোর্ট</h2><input type="month" id="month"><div id="rep"></div></div></div>
+<div class="search"><input id="hq" placeholder="রোগী খুঁজুন: নাম, ফোন বা আইডি"><button data-go="scan">▦</button></div><div id="hres"></div>
+<div class="hero"><div><small id="today"></small><span>স্বাগতম,</span><b id="hello"></b><div id="hours"></div><button data-go="write">＋ নতুন প্রেসক্রিপশন</button></div><div class="doc">🩺</div></div>
+<div class="stats"><div class="st"><em style="--c:#2563eb">👥</em><span>আজকের রোগী<strong id="k1">0</strong><small id="k1c"></small></span></div><div class="st"><em style="--c:#d97706">৳</em><span>আজকের আয়<strong id="k2">0</strong><small id="k2c"></small></span></div><div class="st"><em style="--c:#059669">📅</em><span>আজ ফলো-আপ<strong id="k3">0</strong><small id="k3c"></small></span></div><div class="st"><em style="--c:#7c3aed">🗂️</em><span>মোট রোগী<strong id="k4">0</strong><small id="k4c"></small></span></div></div>
+<div class="tri"><div class="card"><h2>আজকের ফলো-আপ</h2><div id="due"></div></div><div class="card"><h2>দ্রুত লিংক</h2><div class="ql"><button data-go="write"><i>📝</i>প্রেসক্রিপশন</button><button data-go="find"><i>👥</i>রোগী</button><button data-go="lib"><i>💊</i>ওষুধ</button><button data-go="scan"><i>🔳</i>QR স্ক্যান</button><button data-go="line"><i>🕒</i>টাইমলাইন</button><button data-go="doc"><i>⚙️</i>সেটিংস</button></div></div><div class="card"><h2>রোগের ভাগ</h2><div id="g3"></div></div></div>
+<div class="tri"><div class="card"><h2>ক্যালেন্ডার</h2><div id="cal"></div></div><div class="card"><h2>সাম্প্রতিক রোগী ও নোট</h2><div id="recent"></div></div><div class="card"><h2>আগামী ৭ দিনের ফলো-আপ</h2><div id="week"></div></div></div>
+<div class="charts"><div class="card"><h2>শেষ ৭ দিনের রোগী</h2><div id="g1" class="bars"></div></div><div class="card"><h2>৬ মাসের আয় (৳)</h2><div id="g2" class="bars"></div></div><div class="card"><h2>মাসিক রিপোর্ট</h2><input type="month" id="month"><div id="rep"></div></div></div>
 </section>
 <section id="lib" hidden><div class="card"><h2>Find a medicine</h2><div class="g"><label>ব্র্যান্ড নাম ও শক্তি<input id="dn"></label><label>জেনেরিক<input id="dg"></label><label>মাত্রা<input id="dd"></label><label>কতদিন<input id="dt"></label><label>নির্দেশনা<input id="di"></label></div><p><button class="main" id="dadd">তালিকায় রাখুন</button></p><input id="mq" placeholder="Type medicine name…"><div id="mlist"></div></div></section>
 <section id="scan" hidden><div class="cols"><div class="card"><h2>Scan QR code</h2><video id="cam" playsinline muted hidden></video><button class="main" id="startcam">Open scanner</button><label>Or enter patient ID<input id="sid"></label><p><button id="openid">Open record</button></p></div></div></section>
@@ -118,6 +135,7 @@ body.big{zoom:1.15}
 <label>বিশেষ উপদেশ<textarea id="advice" rows="2"></textarea></label>
 <label>প্রিন্টের ভাষা<select id="lang"><option value="bn">বাংলা</option><option value="en">English</option></select></label>
 <label>ফি (টাকা, প্রিন্টে আসবে না)<input id="fee" inputmode="numeric"></label>
+<label>ফলো-আপের তারিখ<input id="fdate" type="date"></label>
 <label>ফলো-আপ<input id="follow" placeholder="যেমন: ৩ মাস পর দেখা করবেন"></label>
 </div>
 <p><button id="clear">Clear</button> <button id="prev">Preview Rx</button> <button class="main" id="save" disabled>Issue prescription</button></p></div></div>
@@ -152,7 +170,7 @@ body.big{zoom:1.15}
 const SUPABASE_URL="https://hzftcbcdklpgnnvrzqht.supabase.co";
 const SUPABASE_KEY="sb_publishable_nZN3v8lbraSXgb68io_fEA_F8jnE3tX";
 const $=id=>document.getElementById(id);
-const F=['phone','name','age','sex','weight','pid','cc','hx','oe','dx','ix','advice','follow','fee','lang'];
+const F=['phone','name','age','sex','weight','pid','cc','hx','oe','dx','ix','advice','follow','fee','lang','fdate'];
 let drugs=[],rx=[],doctor={},store=null,current=null;
 const say=t=>$('msg').textContent=t;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -221,6 +239,13 @@ const box=$('rep');box.textContent='';for(const[k,v]of[['প্রেসক্�
 $('month').onchange=report;
 function bars(id,data){const box=$(id),max=Math.max(1,...data.map(d=>d[1]));box.textContent='';
 for(const[label,v]of data){const c=el('div'),i=el('i');i.style.height=Math.round(v/max*90)+'px';c.append(el('b',String(v)),i,el('span',label));box.append(c)}}
+let calOut;
+function calendar(live,now,iso){const g=$('cal'),y=now.getFullYear(),m=now.getMonth();g.textContent='';
+const grid=el('div',null,'cal');['র','সো','ম','বু','বৃ','শু','শ'].forEach(d=>grid.append(el('small',d)));
+for(let i=new Date(y,m,1).getDay();i>0;i--)grid.append(el('span'));
+for(let n=1,last=new Date(y,m+1,0).getDate();n<=last;n++){const key=iso(new Date(y,m,n)),a=live.filter(r=>r.fdate===key),b=el('button',String(n),(n===now.getDate()?'now':'')+(a.length?' has':''));
+b.onclick=()=>{const out=calOut;out.textContent='';a.forEach(r=>out.append(rxRow(r,r.name)));if(!a.length)out.textContent='এই দিনে ফলো-আপ নেই।'};grid.append(b)}
+const out=el('div');out.id='calday';g.append(el('b',now.toLocaleDateString('bn-BD',{month:'long',year:'numeric'})),grid,out);calOut=out}
 function home(){const live=rx.filter(r=>!r.replaced),now=new Date(),day=d=>d.toLocaleDateString('en-GB');
 const t=day(now),y=day(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)),lm=day(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(3);
 const sum=a=>a.reduce((n,r)=>n+(Number(norm(r.fee).replace(/,/g,''))||0),0),people=a=>new Set(a.map(r=>r.pid)).size;
@@ -231,15 +256,22 @@ $('hello').textContent=(doctor.info||'স্বাগতম').split('\n')[0];
 $('hours').textContent=(doctor.chamber||'').split('\n').slice(0,2).join(' • ');
 $('k1').textContent=people(on(t));$('k1c').textContent=diff(people(on(t)),people(on(y)),'গতকাল');
 $('k2').textContent=sum(on(t));$('k2c').textContent=diff(sum(on(t)),sum(on(y)),'গতকাল');
-$('k3').textContent=people(inMonth(t.slice(3)));$('k3c').textContent=diff(people(inMonth(t.slice(3))),people(inMonth(lm)),'গত মাস');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),td=iso(now),end=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
+const due=live.filter(r=>r.fdate===td),week=live.filter(r=>r.fdate>td&&r.fdate<=end).sort((a,b)=>a.fdate.localeCompare(b.fdate));
+$('k3').textContent=people(due);$('k3c').textContent='আগামী ৭ দিনে '+people(week);
+const fill2=(id,a,f,empty)=>{const g=$(id);g.textContent='';a.slice(0,6).forEach(r=>g.append(rxRow(r,f(r))));if(!a.length)g.textContent=empty};
+fill2('due',due,r=>r.name+' • '+(r.phone||r.pid),'আজ কোনো ফলো-আপ নেই।');
+fill2('week',week,r=>r.fdate.split('-').reverse().join('/')+' • '+r.name,'কোনো ফলো-আপ নেই।');
+calendar(live,now,iso);
 $('k4').textContent=people(live);
 bars('g1',[6,5,4,3,2,1,0].map(n=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-n);return[day(d).slice(0,5),people(on(day(d)))]}));
 bars('g2',[5,4,3,2,1,0].map(n=>{const d=new Date(now.getFullYear(),now.getMonth()-n,1);return[d.toLocaleDateString('en-GB',{month:'short'}),sum(inMonth(day(d).slice(3)))]}));
 const c=new Map();for(const r of live)for(const x of(r.dx||'').split(/[\n;,]/).map(v=>v.trim()).filter(Boolean))c.set(x,(c.get(x)||0)+1);
 const top=[...c].sort((p,q)=>q[1]-p[1]).slice(0,5),g=$('g3');g.textContent='';
-for(const[k,v]of top){const d=el('div',null,'hbar'),i=el('i');i.style.width=v/top[0][1]*100+'%';d.append(el('span',k+' ('+v+')'),i);g.append(d)}
-if(!top.length)g.textContent='এখনো কোনো তথ্য নেই।';
-const box=$('recent');box.textContent='';live.slice(0,5).forEach(r=>box.append(rxRow(r,r.name+(r.dx?' • '+r.dx.split('\n')[0]:'')+', '+r.date)));
+const col=['#2563eb','#14b8a6','#f59e0b','#ef4444','#8b5cf6'],tot=top.reduce((n,x)=>n+x[1],0);
+if(top.length){let at=0;const d=el('div',null,'donut');d.style.background='conic-gradient('+top.map((x,i)=>{const from=at;at+=x[1]/tot*100;return col[i]+' '+from+'% '+at+'%'}).join()+')';d.append(el('span',String(tot)));g.append(d);
+top.forEach(([k,v],i)=>{const l=el('div',null,'leg');l.style.borderColor=col[i];l.append(el('span',k),el('b',String(v)));g.append(l)})}else g.textContent='এখনো কোনো তথ্য নেই।';
+const box=$('recent');box.textContent='';live.slice(0,5).forEach(r=>box.append(rxRow(r,r.name+' • '+r.date+(r.cc?'\n'+r.cc.slice(0,60):''))));
 if(!live.length)box.textContent='এখনো কোনো প্রেসক্রিপশন নেই।';report();search();
 $('medlist').textContent='';for(const n of new Set([...drugs.map(x=>x.n),...rx.flatMap(r=>r.meds.map(m=>m.n))])){const o=el('option');o.value=n;$('medlist').append(o)}}
 $('q').oninput=list;
@@ -259,7 +291,7 @@ const pt=el('div',null,'pt');[['Name',r.name],['Age',r.age],['Sex',r.sex],['Weig
 const body=el('div',null,'body'),L=el('div'),R=el('div');
 for(const[k,t]of[['cc','Chief Complaint'],['hx','History'],['oe','On Examination'],['dx','Diagnosis'],['ix','Investigation']])if(r[k])L.append(el('b',t),el('div',r[k]));
 const ol=el('ol');for(const m of r.meds)ol.append(el('li',m.n+'\n'+[m.d,m.t,m.i].map(v=>tr(v,en)).filter(Boolean).join('    ')));
-R.append(el('b','Rx'),ol);if(r.advice)R.append(el('b',en?'Advice':'উপদেশ'),el('div',r.advice));if(r.follow)R.append(el('b',en?'Follow-up':'ফলো-আপ'),el('div',r.follow));
+R.append(el('b','Rx'),ol);if(r.advice)R.append(el('b',en?'Advice':'উপদেশ'),el('div',r.advice));if(r.follow||r.fdate)R.append(el('b',en?'Follow-up':'ফলো-আপ'),el('div',[r.fdate&&r.fdate.split('-').reverse().join('/'),r.follow].filter(Boolean).join(' • ')));
 body.append(L,R);
 const ft=el('div',null,'foot'),qr=el('div');
 if(window.qrcode){const c=qrcode(0,'M');c.addData(r.token&&!r.draft?PUBLIC_URL+'#v='+r.token:r.pid);c.make();qr.innerHTML=c.createImgTag(3,6)}
