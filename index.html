@@ -125,6 +125,36 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media print{*{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#10243a">
+<style media="screen">
+:root{--bg:#f4f6fb;--line:#e8ecf5;--acc:#3457e8;--soft:#ebefff;--sh:0 1px 2px #0b1b3a0d,0 12px 32px -12px #0b1b3a24;--grad:linear-gradient(135deg,#3457e8,#6d3fe0 60%,#0ea5a4)}
+:root[data-dark]{--bg:#070d18;--card:#101a2b;--line:#1f2d47;--soft:#1a2750;--acc:#6b86ff;--sh:0 12px 32px -12px #000a}
+body{background:radial-gradient(900px 500px at 100% -10%,#3457e81a,transparent),radial-gradient(700px 500px at -10% 110%,#0ea5a41a,transparent),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+h1{font-size:1.75rem;letter-spacing:-.01em}#sub{border:0;margin-bottom:16px}
+.card,.stats>div,.med{border-radius:20px;border:1px solid var(--line);box-shadow:var(--sh)}.card{padding:18px}
+.card h2{display:flex;align-items:center;gap:8px}.card h2:before{content:"";width:4px;height:16px;border-radius:4px;background:var(--grad)}
+button{border-radius:12px}button.main{background:var(--grad);border:0}
+input,textarea,select{border-radius:12px;padding:11px 14px}
+nav{background:linear-gradient(180deg,#0b1430,#111d45 55%,#0b2a3d);box-shadow:8px 0 30px -12px #0b143066}
+nav i{background:var(--grad);box-shadow:0 8px 20px -6px #6d3fe0}
+nav button{border-radius:14px}nav button.on{background:var(--grad);box-shadow:0 10px 22px -8px #3457e8}
+.search input{background:var(--card);box-shadow:var(--sh)}
+.hero,:root[data-dark] .hero{position:relative;overflow:hidden;background:var(--grad);color:#fff;border-radius:26px;padding:28px;box-shadow:0 24px 48px -20px #3457e8aa}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff1f;width:220px;height:220px;right:-60px;top:-80px;pointer-events:none}
+.hero:after{width:140px;height:140px;right:90px;top:auto;bottom:-80px}.hero>*{position:relative;z-index:1}
+.hero b,.hero span{color:#fff}.hero b{font-size:2rem}.hero button{background:#fff;color:#2338a8;box-shadow:0 10px 24px -8px #0006}
+.stats>div{border-left:1px solid var(--line);position:relative;overflow:hidden}
+.stats>div:after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.stats strong{letter-spacing:-.02em;font-variant-numeric:tabular-nums}.st em{border-radius:16px;width:50px;height:50px}
+.bars i{background:var(--grad);border-radius:8px}.ql button{border-radius:16px;background:var(--soft);border:0}
+.row{border-radius:10px;padding:10px 6px}.row:hover{background:var(--soft)}
+.ptabs{background:var(--card);padding:6px;border-radius:40px;border:1px solid var(--line);box-shadow:var(--sh)}.ptabs button{border:0}
+body:not(.in) main{max-width:420px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+body:not(.in) #title{text-align:center;font-size:2.2rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+body:not(.in) #sub{text-align:center}
+#login{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px;box-shadow:var(--sh)}
+#login .g{grid-template-columns:1fr}#login button{width:100%;margin-top:8px}#login #forgot{border:0;background:none}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#8892b066;border-radius:8px}
+</style>
 </head>
 <body>
 <main>
