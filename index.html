@@ -771,8 +771,9 @@ medList=function(){base();
     const name=card.querySelector('b').textContent, gen=card.querySelector('.meta').textContent;
     const old=drugs.find(x=>x.n===name&&(x.g||NONE)===gen)
       ||rx.flatMap(r=>r.meds).find(x=>x.n===name)||{n:name};
+    if(old.c)card.querySelector('.meta').after(el('div','🏭 '+old.c,'company'));
     const form=el('div');form.hidden=true;const inp={};
-    for(const[k,t]of[['n','ব্র্যান্ড নাম ও শক্তি'],['g','জেনেরিক'],['d','মাত্রা'],['t','কতদিন'],['i','নির্দেশনা']]){
+    for(const[k,t]of[['n','ব্র্যান্ড নাম ও শক্তি'],['g','জেনেরিক'],['d','মাত্রা'],['t','কতদিন'],['i','নির্দেশনা'],['c','কোম্পানি']]){
       const l=el('label',t),i=el('input');i.value=old[k]||'';inp[k]=i;l.append(i);form.append(l)}
     form.append(btn('সংরক্ষণ',async()=>{
       const id=old.id||'drug'+Date.now(), x={type:'drug',id};
@@ -805,15 +806,17 @@ $('mlist').before(wipe);
 
 const file=document.querySelector('#lib input[type=file]');
 file.onchange=async()=>{try{
-  const key=(n,g)=>norm(n+'|'+g), have=new Set(drugs.map(x=>key(x.n,x.g||''))), rows=[], stamp=Date.now();
+  const key=(n,g)=>norm(n+'|'+g), have=new Set(drugs.map(x=>key(x.n,x.g||''))), byKey=new Map(drugs.map(x=>[key(x.n,x.g||''),x])), rows=[], stamp=Date.now();
   for(const line of(await file.files[0].text()).split(/\r?\n/)){
-    const[n,g='',d='',t='',i='']=line.split(',').map(v=>v.trim());
-    if(!n||/^(SL|brand|ব্র্যান্ড)/i.test(n)||/^\d+$/.test(n)||have.has(key(n,g)))continue;
+    const[n,g='',d='',t='',i='',c='']=line.split(',').map(v=>v.trim());
+    if(!n||/^(SL|brand|ব্র্যান্ড)/i.test(n)||/^\d+$/.test(n))continue;
+    if(have.has(key(n,g))){const o=byKey.get(key(n,g));
+      if(o&&c&&!o.c){o.c=c;rows.push({id:o.id,data:{...o}})}continue}
     have.add(key(n,g));const id='drug'+stamp+'-'+rows.length;
-    rows.push({id,data:{type:'drug',id,n,g,d,t,i}})}
+    rows.push({id,data:{type:'drug',id,n,g,d,t,i,c}})}
   for(let i=0;i<rows.length;i+=500){say('আপলোড হচ্ছে… '+i+'/'+rows.length);
     await api('records',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(rows.slice(i,i+500))})}
-  alert(rows.length+'টি ওষুধ যোগ হয়েছে।');location.reload()
+  alert(rows.length+'টি ওষুধ যোগ/আপডেট হয়েছে।');location.reload()
 }catch(e){say('সব ওষুধ আনা যায়নি: '+e.message)}file.value=''};
 })();
 </script>
