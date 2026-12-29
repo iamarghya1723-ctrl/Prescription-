@@ -645,6 +645,9 @@ $('app').hidden=false;document.querySelectorAll('nav,#out,#sform').forEach(e=>e.
 for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='site';
 $('title').textContent='Chamber';$('sub').textContent='';say('Loading…');
 makeClient(SUPABASE_URL,SUPABASE_KEY).site().then(({data,error})=>{if(error)return say('Could not load. Try again shortly.');if(!data)return say('The website is currently off.');sitePage(data);say('')})}
+else if(location.hash.startsWith('#c=')){
+$('app').hidden=false;document.querySelectorAll('nav,#out').forEach(e=>e.remove());
+for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='view';}
 else if(location.hash.startsWith('#v=')){
 $('app').hidden=false;document.querySelectorAll('nav,#out,#back,#again,#del,#fix').forEach(e=>e.remove());
 for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='view';
@@ -1780,6 +1783,85 @@ const baseFill=fill;fill=function(r,keep){baseFill(r,keep);if(!keep&&!Object.key
 $('clear').onclick=()=>fill({});
 const wait=setInterval(()=>{if(!document.body.classList.contains('in'))return;clearInterval(wait);
   const d=read('rx-draft',null);if(d&&!$('name').value){fill(d);say('Your unsaved prescription was restored in New Rx.')}},600);
+})();
+</script>
+<style>
+.hc{max-width:400px;margin:0 auto 12px;border-radius:14px;overflow:hidden;background:#fff;color:#10243a;border:1px solid #ccd6de;box-shadow:0 10px 26px -14px #0007;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hc header{display:flex;justify-content:space-between;gap:8px;background:linear-gradient(120deg,#1e2a78,#3b4bb8);color:#fff;padding:10px 14px;font-weight:700}.hc header small{display:block;font-weight:500;opacity:.85}
+.hc .in{display:grid;grid-template-columns:68px minmax(0,1fr) 92px;gap:10px;padding:12px;font-size:12px;overflow-wrap:anywhere}
+.hc .ph{width:68px;height:80px;object-fit:cover;border-radius:8px;background:#e8eefb;display:grid;place-items:center;font-size:22px;font-weight:700;color:#3b4bb8}
+.hc .in img:last-child{width:92px;height:92px}.hc .al{background:#fde8e8;color:#8a1c1c;font-weight:700;padding:6px 14px;font-size:12px}
+.hc footer{font-size:10px;text-align:center;color:#52677a;padding:6px;border-top:1px solid #e3e8f0}
+</style>
+<script>
+/* ===== Digital health card with end-to-end encrypted sharing ===== */
+(()=>{
+const b64=u=>btoa(Array.from(u,c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const qrImage=(text,size)=>{const i=el('img');if(window.qrcode){const q=qrcode(0,'M');q.addData(text);q.make();i.src=q.createDataURL(size||4,4)}i.alt='QR code';return i};
+function healthCard(d,qrText){const c=el('div',null,'hc'),h=el('header'),who=el('div',(d.doctor[0]||'Health record'));who.append(el('small','Digital Health Card'));h.append(who,el('div','ID '+d.pid));
+  const box=el('div',null,'in');let ph;if(/^data:image\//.test(d.photo||'')){ph=el('img',null,'ph');ph.src=d.photo}else ph=el('div',(d.name||'?').slice(0,1).toUpperCase(),'ph');
+  const info=el('div');info.append(el('b',d.name));for(const[k,v]of[['Age / Sex',[d.age,d.sex].filter(Boolean).join(' / ')],['Blood group',d.blood],['Mobile',d.phone],['Emergency',d.ec]])info.append(el('div',k+': '+(v||'Not recorded')));
+  box.append(ph,info);if(qrText)box.append(qrImage(qrText));
+  c.append(h,box,el('div','⚠ Allergy: '+(d.allergy||'None recorded'),'al'),el('footer','If found in an emergency, scan the QR code.'));return c}
+window.healthCard=healthCard;
+
+/* ---- public view of a shared card ---- */
+if(location.hash.startsWith('#c=')){
+  const P=$('paper');document.querySelectorAll('#view>.noprint,#langbtn').forEach(e=>e.remove());
+  $('title').textContent='Health card';$('sub').textContent='Shared record, view only';say('Loading…');
+  (async()=>{const[id,key]=location.hash.slice(3).split('.');
+    const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/open_rx_card',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({share:id,agent:navigator.userAgent})});
+    if(!r.ok)throw Error('server');const blob=await r.json();
+    if(!blob){$('view').hidden=true;return say('This link has expired or was withdrawn.')}
+    const[iv,data]=blob.split('.').map(unb64),k=await crypto.subtle.importKey('raw',unb64(key),'AES-GCM',false,['decrypt']);
+    const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,data)));
+    P.textContent='';P.append(healthCard(d));
+    const sec=(t,v)=>{if(v){const x=el('div',null,'tl');x.append(el('b',t),el('div',v,'pre'));P.append(x)}};
+    sec('Long-term illness',d.chronic);sec('Current medicines',d.meds);
+    for(const h of d.history||[])sec(h.date,[h.dx,h.meds].filter(Boolean).join('\n'));
+    sec('Issued by',d.doctor.join('\n'));sec('Details as of',d.made);say('')})().catch(()=>say('Could not open the card. Check the link and the internet.'));
+  return}
+if(!document.querySelector('nav'))return;
+
+/* ---- owner side ---- */
+const api=async(path,opt={})=>{const s=await makeClient(SUPABASE_URL,SUPABASE_KEY).session();if(!s)throw Error('login');
+  const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+s.access,'Content-Type':'application/json',...opt.headers}});
+  if(!r.ok)throw Error(r.status===404?'setup':'HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null};
+const fail=e=>e.message==='setup'?'Run card-setup.sql in Supabase first.':'Failed. Check the internet and try again.';
+function snapshot(pid,withHistory){const all=rx.filter(r=>r.pid===pid&&!r.replaced),x=all[0]||rx.find(r=>r.pid===pid),p=patient(pid),names=r=>r.meds.map(m=>[m.n,m.d].filter(Boolean).join(' ')).join(', ');
+  return{pid,name:x.name,age:x.age,sex:x.sex,phone:x.phone,blood:p.blood,allergy:p.allergy,photo:p.photo,ec:[p.ecName,p.ecPhone].filter(Boolean).join(' '),
+    chronic:store.all().filter(e=>e.type==='event'&&e.pid===pid&&e.kind==='Long-term illness').map(e=>e.text).join(', '),meds:names(x),
+    history:withHistory?all.slice(0,30).map(r=>({date:r.date,dx:r.dx,meds:names(r)})):[],
+    doctor:String(doctor.en||doctor.info||'').split('\n').filter(Boolean).slice(0,6),made:new Date().toLocaleDateString('en-GB')}}
+function panel(body,pid){body.textContent='';
+  const holder=el('div'),print1=(node)=>{node.classList.add('po');document.body.classList.add('only');onafterprint=()=>{document.body.classList.remove('only');node.classList.remove('po')};print()};
+  const show1=qr=>{holder.textContent='';const c=healthCard(snapshot(pid),qr||pid);holder.append(c,btn('Print card',()=>print1(c),'main'))};
+  body.append(holder);show1();
+  const card=el('div',null,'card');card.append(el('h2','Share securely (encrypted)'));
+  const sel=el('select'),lab=el('label','Link works for');for(const[h,t]of[[1,'1 hour'],[24,'24 hours'],[168,'7 days'],[8760,'1 year (emergency card)']]){const o=el('option',t);o.value=h;sel.append(o)}lab.append(sel);
+  const tick=text=>{const l=el('label'),i=el('input');i.type='checkbox';i.style.width='auto';l.append(i,' '+text);return[l,i]};
+  const[hl,hist]=tick('Include prescription history'),[cl,consent]=tick('The patient agrees to share this');
+  const out=el('div',null,'center'),list=el('div');
+  const make=btn('Create link and QR',async()=>{if(!consent.checked)return say('Get the patient’s agreement first.');make.disabled=true;
+    try{const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),id=crypto.randomUUID(),hours=+sel.value;
+      const enc=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(snapshot(pid,hist.checked&&hours<8760)))));
+      await api('rx_card_links',{method:'POST',body:JSON.stringify({id,pid,data:b64(iv)+'.'+b64(enc),expires_at:new Date(Date.now()+hours*36e5).toISOString()})});
+      const url=PUBLIC_URL+'#c='+id+'.'+b64(new Uint8Array(await crypto.subtle.exportKey('raw',key)));
+      out.textContent='';out.append(qrImage(url,3),el('p','Shown only now. Copy it or print the card before leaving this page.','meta'),btn('Copy link',()=>navigator.clipboard?.writeText(url).then(()=>say('Link copied.'))));
+      show1(url);shares();say('Link created.')}catch(e){say(fail(e))}make.disabled=false},'main');
+  card.append(lab,hl,cl,make,out);
+  const log=el('div',null,'card');log.append(el('h2','Links and access log'),list);body.append(card,log);
+  async function shares(){try{const data=await api('rx_card_links?select=id,created_at,expires_at,revoked,rx_card_opens(at,agent)&pid=eq.'+encodeURIComponent(pid)+'&order=created_at.desc&limit=20');
+    list.textContent='';const when=t=>new Date(t).toLocaleString('en-GB');
+    for(const s of data){const live=!s.revoked&&new Date(s.expires_at)>new Date(),d=el('div',null,'tl');
+      d.append(el('b',(live?'Active until '+when(s.expires_at):s.revoked?'Withdrawn':'Expired')),el('div','Created '+when(s.created_at)+' • Opened '+s.rx_card_opens.length+' time(s)','meta'));
+      for(const v of s.rx_card_opens.sort((a,b)=>b.at.localeCompare(a.at)).slice(0,5))d.append(el('div',when(v.at)+' • '+(/Android/.test(v.agent)?'Android':/iPhone|iPad/.test(v.agent)?'iPhone/iPad':'Computer'),'meta'));
+      if(live)d.append(btn('Withdraw',async()=>{try{await api('rx_card_links?id=eq.'+s.id,{method:'PATCH',body:JSON.stringify({revoked:true})});shares()}catch(e){say(fail(e))}},'sc'));
+      list.append(d)}
+    if(!data.length)list.textContent='No links yet.'}catch(e){list.textContent=fail(e)}}
+  shares()}
+const base=profile;profile=function(pid){base(pid);const body=$('prof').querySelector('.pbody');if(ptab===5&&body&&store)panel(body,pid)};
 })();
 </script>
 </body>
