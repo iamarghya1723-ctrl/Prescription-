@@ -1,0 +1,1880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prescription Pad</title>
+<meta name="claude:search" content="A Bengali prescription pad for a doctor. Write prescriptions, give patients IDs, search past prescriptions by ID or phone, and lay them out with a QR code for printing.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f6fa;--card:#fff;--ink:#10243a;--mute:#6b7d90;--line:#e1e9f0;--acc:#14b8a6;--deep:#10243a;--soft:#e6f7f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Hind Siliguri',sans-serif}
+main{max-width:1100px;margin:auto;padding:16px 12px 40px}
+body.in main{padding-left:70px}
+h1{margin:0;font-size:1.6rem}#sub{color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+h2{font-size:1.05rem;margin:0 0 8px}
+button{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.45}
+input,textarea,select{font:inherit;width:100%;margin-top:3px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;color:var(--ink)}
+label{display:block;font-size:.72rem;font-weight:700;color:var(--mute)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.cols{display:grid;gap:12px}@media(min-width:800px){.cols{grid-template-columns:3fr 2fr;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #10243a0a}
+.med{background:#f3f7fb;border-radius:10px;padding:10px;margin-bottom:8px}
+nav{position:fixed;top:0;bottom:0;left:0;width:58px;z-index:5;background:var(--deep);display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 0;overflow-y:auto}
+nav i{font-style:normal;font-weight:700;font-size:1.3rem;background:var(--acc);color:#fff;border-radius:10px;width:40px;height:40px;display:grid;place-items:center;flex:none;margin-bottom:8px}
+nav button{width:44px;flex:none;padding:4px 0;border:0;background:#1b3550;color:#8fe3d8;font-size:1.15rem;line-height:1.2}
+nav button small{display:block;font-size:.55rem}nav button.on{background:var(--acc);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stats div{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:10px 14px;color:var(--mute);font-size:.8rem}
+.stats strong{display:block;font-size:1.8rem;color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0}
+.act{display:block;width:100%;text-align:left;margin-bottom:8px}
+.av{float:left;width:46px;height:46px;border-radius:12px;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:700;margin-right:10px}
+.chip{display:inline-block;background:var(--soft);color:#0b7a6e;border-radius:20px;padding:2px 11px;margin:6px 6px 0 0;font-size:.8rem}
+.tl{border-left:2px solid var(--line);padding:0 0 14px 14px;position:relative}
+.tl:before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+video{width:100%;border-radius:12px;background:var(--deep)}
+#msg{min-height:1.4em;color:var(--mute)}
+[hidden]{display:none!important}
+#paper{background:#fff;padding:20px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.head{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--acc);padding-bottom:8px;white-space:pre-line}
+.head>div{flex:1;font-size:.82rem}.head>div:last-child{text-align:right}.head strong{font-size:1.2rem}
+.pt{display:flex;flex-wrap:wrap;gap:4px 20px;padding:8px 0;border-bottom:1px solid var(--line)}
+.body{display:grid;grid-template-columns:1fr 2fr;gap:14px;min-height:420px}
+.body>div:first-child{border-right:1px solid var(--line);padding-right:10px;white-space:pre-line}
+.body b{display:block;margin-top:10px}.body li{margin-bottom:8px;white-space:pre-line}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px}
+.chm{white-space:pre-line;text-align:center;font-size:.82rem;border-top:2px solid var(--acc);margin-top:12px;padding-top:6px}
+@media print{nav,h1,#sub,#msg,.noprint{display:none!important}body{background:#fff}body.in main{padding:0}#paper{border:0;padding:0}.body{min-height:700px}}
+.sc{font-size:.75rem;padding:3px 10px;margin:6px 6px 0 0;border-radius:20px}
+.logo{width:80px;height:80px;object-fit:contain}.sign{max-width:150px;max-height:60px}
+#paper{color:#10243a}
+:root[data-dark]{color-scheme:dark;--bg:#0a1622;--card:#122536;--ink:#e8f0f6;--mute:#93a9bb;--line:#26415a;--deep:#07111c;--soft:#12393a}
+:root[data-dark] :is(button:not(.main,nav button),.stats div,.med,input,select,textarea){background:var(--card);color:var(--ink)}
+:root[data-dark] #paper{--line:#ccd6de}
+body.big{zoom:1.15}
+@media print{body.big{zoom:1}#paper.a5{font-size:12px}#paper.a5 .body{min-height:430px}#paper.pad{padding:var(--pt) 0 var(--pb)}#paper.pad .head,#paper.pad .chm{display:none}#paper.pad .body{min-height:0}}
+.hero{background:linear-gradient(120deg,#10243a,#0f766e);color:#fff;border-radius:20px;padding:22px;margin-bottom:12px;box-shadow:0 10px 24px #10243a33}
+.hero b{display:block;font-size:1.5rem;line-height:1.3}.hero small,#hours{opacity:.8}.hero button{margin-top:14px;background:#fff;color:#10243a;border:0}
+.search{display:flex;gap:8px;margin-bottom:12px}.search input{margin:0;border-radius:30px;padding:12px 18px}
+.stats small{display:block;font-size:.7rem}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.bars{display:flex;align-items:flex-end;gap:6px}.bars div{flex:1;min-width:0;text-align:center;font-size:.65rem}
+.bars b,.bars span{display:block}.bars i{display:block;min-height:3px;border-radius:6px 6px 0 0;background:linear-gradient(#14b8a6,#0f766e)}
+.hbar{font-size:.8rem;margin-bottom:8px}.hbar i{display:block;height:7px;border-radius:5px;background:var(--acc)}
+/* dashboard */
+:root{--bg:#f5f8fd;--acc:#2563eb;--soft:#e8f0fe;--line:#e6ecf5;--deep:#0f2a5c}
+body{background:var(--bg)}
+nav{background:var(--card);border-right:1px solid var(--line)}
+nav i{background:var(--acc)}nav button{background:none;color:var(--mute)}nav button.on{background:var(--acc);color:#fff}
+@media(min-width:900px){nav{width:200px;align-items:stretch;padding:14px 12px}nav i{align-self:flex-start}nav button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:9px 12px}nav button small{font-size:.9rem}body.in main{padding-left:214px}main{max-width:1350px}}
+.card{border-radius:16px;box-shadow:0 4px 18px #2563eb0d;min-width:0}
+.hero{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#e3edff,#f4f8ff);color:#0f2a5c;box-shadow:none}
+.hero span{display:block;font-size:1.2rem}.hero b{color:#2563eb;font-size:1.7rem}.hero button{background:#2563eb;color:#fff}.doc{font-size:4.5rem}
+.stats .st{display:flex;gap:10px;align-items:center;border:1px solid var(--line)}
+.st em{font-style:normal;width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ql{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ql button{font-size:.72rem;padding:10px 2px;color:var(--ink)}.ql i{display:block;font-style:normal;font-size:1.4rem}
+.donut{width:130px;height:130px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center}.donut span{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.4rem;font-weight:700}
+.leg{display:flex;justify-content:space-between;border-left:4px solid;padding-left:8px;margin-top:4px;font-size:.82rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:6px}.cal button{padding:4px 0;border:0;border-radius:50%;background:none;color:var(--ink);font-weight:500}
+.cal button.has{background:var(--soft);color:var(--acc);font-weight:700}.cal button.now{background:var(--acc);color:#fff}
+#recent .row span{white-space:pre-line}
+:root[data-dark]{--bg:#0a1622;--line:#26415a;--soft:#17315a;--acc:#3b82f6}
+:root[data-dark] .hero{background:#15294a;color:#e8f0f6}
+.av~button.main{float:right;margin-left:8px}#prof .av~button.main{float:none;margin:0}
+nav{background:linear-gradient(#0b2545,#071a33);border:0}nav button{color:#cfe0f3}nav button.on{background:#0f766e;color:#fff}
+.phead{display:flex;flex-wrap:wrap;gap:16px;background:linear-gradient(100deg,var(--card) 60%,var(--soft))}
+.photo{position:relative;width:130px;height:150px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:2rem;color:var(--acc)}
+.photo img{width:100%;height:100%;object-fit:cover;border-radius:14px}.photo label{position:absolute;right:4px;bottom:4px;font-size:1rem}
+.pinfo{flex:1;min-width:200px}.pinfo h2{font-size:1.5rem}.pid{background:#d1fae5;color:#065f46;border:0;border-radius:20px;padding:3px 12px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:.75rem;color:var(--mute)}.facts b{display:block;font-size:.95rem;color:var(--ink)}
+.pqr{text-align:center;background:#fff;color:#10243a;border-radius:12px;padding:8px;align-self:center}.pqr small{display:block}
+#prof .stats>div{background:color-mix(in srgb,var(--c) 14%,var(--card))}#prof .stats strong{font-size:1.3rem}
+.ptabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.ptabs button{flex:none;border-radius:30px}
+.note h2{font-size:.9rem}.red{background:#fde8e8;color:#8a1c1c}.green{background:#e3f7ee;color:#065f46}.amber{background:#fef3d8;color:#7a4b00}
+.pick{display:inline-block;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);color:var(--ink);font-size:.9rem;margin:4px}
+.full{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000d;z-index:20}
+.up{text-align:center}.up img{max-width:150px;max-height:110px;background:#fff;border-radius:10px}
+#dqual{color:var(--mute);font-size:.85rem}#dprev .head,#dprev .chm{background:#fff;color:#10243a;padding:8px}
+.sc.main{background:var(--acc);color:#fff}.pre{white-space:pre-line}.dimg{width:110px;height:130px;object-fit:cover;border-radius:14px}
+.call{display:block;text-align:center;background:var(--acc);color:#fff;padding:14px;border-radius:12px;text-decoration:none;font-weight:700}
+.vc{display:flex;gap:10px;justify-content:space-between;align-items:center;width:3.5in;max-width:100%;min-height:2in;background:#fff;color:#10243a;border:1px solid #ccd6de;border-left:8px solid #0f766e;border-radius:10px;padding:12px;white-space:pre-line;font-size:11px;margin:auto}.vc strong{font-size:15px;color:#0f766e}
+/* motion & polish */
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto;flex:none}
+@media(min-width:900px){nav svg{margin:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}}@keyframes wide{from{transform:scaleX(0)}}
+section:not([hidden])>*,.pbody>*,.tri>*,.charts>*,.cols>*{animation:rise .4s cubic-bezier(.2,.7,.2,1) backwards}
+section>*:nth-child(2),.tri>:nth-child(2),.charts>:nth-child(2),.cols>:nth-child(2){animation-delay:.06s}
+section>*:nth-child(3),.tri>:nth-child(3),.charts>:nth-child(3){animation-delay:.12s}
+section>*:nth-child(n+4){animation-delay:.18s}
+#title{animation:rise .3s}
+.bars i{transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.7,.2,1)}.hbar i{transform-origin:left;animation:wide .7s}
+button,.card,.stats>div,input,textarea,select{transition:transform .18s,box-shadow .18s,background-color .18s,border-color .18s,color .18s}
+button:not(:disabled):active{transform:scale(.96)}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(hover:hover){.stats>div:hover,.card:hover{box-shadow:0 10px 28px #0f2a5c1a}.stats>div:hover,.ql button:hover{transform:translateY(-3px)}button.main:hover{box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 40%,transparent)}}
+#msg:empty{display:none}
+#msg:not(:empty){position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:max-content;max-width:88vw;background:#10243a;color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 10px 30px #0005;cursor:pointer;animation:toast .3s}
+@keyframes toast{from{opacity:0;transform:translate(-50%,16px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media print{*{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#10243a">
+<style media="screen">
+:root{--bg:#f4f6fb;--line:#e8ecf5;--acc:#3457e8;--soft:#ebefff;--sh:0 1px 2px #0b1b3a0d,0 12px 32px -12px #0b1b3a24;--grad:linear-gradient(135deg,#3457e8,#6d3fe0 60%,#0ea5a4)}
+:root[data-dark]{--bg:#070d18;--card:#101a2b;--line:#1f2d47;--soft:#1a2750;--acc:#6b86ff;--sh:0 12px 32px -12px #000a}
+body{background:radial-gradient(900px 500px at 100% -10%,#3457e81a,transparent),radial-gradient(700px 500px at -10% 110%,#0ea5a41a,transparent),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+h1{font-size:1.75rem;letter-spacing:-.01em}#sub{border:0;margin-bottom:16px}
+.card,.stats>div,.med{border-radius:20px;border:1px solid var(--line);box-shadow:var(--sh)}.card{padding:18px}
+.card h2{display:flex;align-items:center;gap:8px}.card h2:before{content:"";width:4px;height:16px;border-radius:4px;background:var(--grad)}
+button{border-radius:12px}button.main{background:var(--grad);border:0}
+input,textarea,select{border-radius:12px;padding:11px 14px}
+nav{background:linear-gradient(180deg,#0b1430,#111d45 55%,#0b2a3d);box-shadow:8px 0 30px -12px #0b143066}
+nav i{background:var(--grad);box-shadow:0 8px 20px -6px #6d3fe0}
+nav button{border-radius:14px}nav button.on{background:var(--grad);box-shadow:0 10px 22px -8px #3457e8}
+.search input{background:var(--card);box-shadow:var(--sh)}
+.hero,:root[data-dark] .hero{position:relative;overflow:hidden;background:var(--grad);color:#fff;border-radius:26px;padding:28px;box-shadow:0 24px 48px -20px #3457e8aa}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff1f;width:220px;height:220px;right:-60px;top:-80px;pointer-events:none}
+.hero:after{width:140px;height:140px;right:90px;top:auto;bottom:-80px}.hero>*{position:relative;z-index:1}
+.hero b,.hero span{color:#fff}.hero b{font-size:2rem}.hero button{background:#fff;color:#2338a8;box-shadow:0 10px 24px -8px #0006}
+.stats>div{border-left:1px solid var(--line);position:relative;overflow:hidden}
+.stats>div:after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.stats strong{letter-spacing:-.02em;font-variant-numeric:tabular-nums}.st em{border-radius:16px;width:50px;height:50px}
+.bars i{background:var(--grad);border-radius:8px}.ql button{border-radius:16px;background:var(--soft);border:0}
+.row{border-radius:10px;padding:10px 6px}.row:hover{background:var(--soft)}
+.ptabs{background:var(--card);padding:6px;border-radius:40px;border:1px solid var(--line);box-shadow:var(--sh)}.ptabs button{border:0}
+body:not(.in) main{max-width:420px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+body:not(.in) #title{text-align:center;font-size:2.2rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+body:not(.in) #sub{text-align:center}
+#login{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px;box-shadow:var(--sh)}
+#login .g{grid-template-columns:1fr}#login button{width:100%;margin-top:8px}#login #forgot{border:0;background:none}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#8892b066;border-radius:8px}
+.pbar{display:flex;align-items:center;gap:14px;padding:18px 20px;margin-bottom:14px;border-radius:24px;background:var(--grad);color:#fff;box-shadow:0 20px 40px -20px #3457e8aa}
+.pbar>span{font-size:1.7rem;width:54px;height:54px;border-radius:18px;background:#ffffff26;display:grid;place-items:center;flex:none}.pbar b{display:block;font-size:1.25rem}.pbar small{opacity:.85}.pbar strong{margin-left:auto;font-size:2.2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px;align-items:stretch}.grid>p{grid-column:1/-1;text-align:center;color:var(--mute);padding:30px}
+.tile{display:flex;flex-direction:column;gap:6px;margin:0;animation:rise .4s backwards}.thead{display:flex;gap:12px;align-items:center}.thead b,.thead small{display:block}.thead small,.meta{color:var(--mute);font-size:.8rem}
+.tile .av{float:none;margin:0;flex:none;width:52px;height:52px;border-radius:18px;background:var(--grad);color:#fff;overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
+.tile .chip{align-self:flex-start;margin:0}.warn{background:#fde8e8;color:#8a1c1c}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.abtn{border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:var(--acc);text-decoration:none;font-weight:700}
+details summary{cursor:pointer;font-weight:700;color:var(--acc)}.center{text-align:center}
+.vf{position:relative;aspect-ratio:1;max-width:340px;margin:auto;border-radius:28px;overflow:hidden;background:#0b1430;display:grid;place-items:center;color:#8fa3c8}
+.vf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+.vf i{position:absolute;inset:38px;border-radius:18px;pointer-events:none;--c:#5eead4;background:linear-gradient(var(--c) 0 0) 0 0,linear-gradient(var(--c) 0 0) 100% 0,linear-gradient(var(--c) 0 0) 0 100%,linear-gradient(var(--c) 0 0) 100% 100%;background-size:40px 4px;background-repeat:no-repeat;border:2px dashed #5eead455}
+.vf video:not([hidden])~i:after{content:"";position:absolute;left:8px;right:8px;height:3px;border-radius:3px;background:#5eead4;box-shadow:0 0 18px 4px #5eead4;animation:scan 2s ease-in-out infinite alternate}
+.vf video:not([hidden])+span{display:none}@keyframes scan{from{top:6%}to{top:92%}}
+#login #pklogin{position:relative;display:block;width:96px;height:96px;margin:22px auto 8px;padding:20px;border:0;border-radius:50%;background:linear-gradient(135deg,#3457e8,#6d3fe0 60%,#0ea5a4);box-shadow:0 16px 34px -10px #3457e8,inset 0 0 0 1px #ffffff40;overflow:hidden;color:#fff}
+#pklogin svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+#pklogin i{position:absolute;left:18px;right:18px;top:20%;height:2px;border-radius:2px;background:#a7fff2;box-shadow:0 0 12px 3px #5eead4;animation:fpscan 1.8s ease-in-out infinite alternate}
+@keyframes fpscan{to{top:78%}}
+.fphint{display:block;text-align:center;color:var(--mute);margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){#pklogin i{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">CLINICA</h1><div id="sub">Doctor prescription &amp; patient records</div>
+<div id="msg" role="status">Loading data…</div>
+<div id="login" class="noprint" hidden><div class="g"><label>Email<input id="em" type="email" autocomplete="username"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label></div><p><button class="main" id="in">Log in</button> <button id="pklogin" type="button" aria-label="Log in with fingerprint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a2 2 0 012 2c0 3-.5 5.500-1.500 8"/><path d="M8.500 20c1-2 1.500-4.500 1.500-7a2 2 0 01.500-1.300"/><path d="M16.800 19c.500-2 .700-4 .700-6a5.500 5.500 0 00-9-4.200"/><path d="M5.800 17.500c.500-1.500.700-3 .700-4.500 0-.700.100-1.300.300-2"/><path d="M19.900 16c.200-1 .300-2 .300-3a8.200 8.200 0 00-13.700-6.100"/><path d="M4.500 9.200A8 8 0 003.800 13c0 .800-.100 1.600-.300 2.300"/><path d="M13.800 16.500c-.200 1.700-.600 3.200-1.100 4.500"/></svg><i></i></button><small class="fphint">Touch to sign in with fingerprint</small> <button id="forgot">Forgot password?</button></p></div>
+<div id="reset" class="card" hidden><h2>Set a new password</h2><div class="g"><label>New password<input id="r1" type="password" autocomplete="new-password"></label><label>Type again<input id="r2" type="password" autocomplete="new-password"></label></div><p><button class="main" id="rset">Set password</button></p></div>
+<div id="app" hidden>
+<p class="noprint top"><button id="out">Log out</button></p>
+<nav><i>C</i><button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><small>Home</small></button><button data-t="find"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 8M18 15c3 1 4 3 4 6"/></svg><small>Patients</small></button><button data-t="write"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><small>New Rx</small></button><button data-t="lib"><svg viewBox="0 0 24 24"><path d="M10 3.5a4.5 4.5 0 016.5 6.5l-7 7A4.5 4.5 0 013 10.500zM7 7l7 7"/></svg><small>Medicine</small></button><button data-t="scan"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg><small>Scan</small></button><button data-t="line"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><small>Timeline</small></button><button data-t="doc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg><small>Profile</small></button><button data-t="tpl"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h6"/></svg><small>Template</small></button><button data-t="card"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/></svg><small>Card</small></button><button data-t="site"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><small>Website</small></button></nav>
+<section id="home">
+<div class="search"><input id="hq" placeholder="Find patient: name, phone or ID"><button data-go="scan">▦</button></div><div id="hres"></div>
+<div class="hero"><div><small id="today"></small><span>Welcome,</span><b id="hello"></b><div id="hours"></div><button data-go="write">＋ New prescription</button></div><div class="doc">🩺</div></div>
+<div class="stats"><div class="st"><em style="--c:#2563eb">👥</em><span>Today’s patients<strong id="k1">0</strong><small id="k1c"></small></span></div><div class="st"><em style="--c:#d97706">৳</em><span>Today’s income<strong id="k2">0</strong><small id="k2c"></small></span></div><div class="st"><em style="--c:#059669">📅</em><span>Follow-ups today<strong id="k3">0</strong><small id="k3c"></small></span></div><div class="st"><em style="--c:#7c3aed">🗂️</em><span>Total patients<strong id="k4">0</strong><small id="k4c"></small></span></div></div>
+<div class="tri"><div class="card"><h2>Today’s follow-ups</h2><div id="due"></div></div><div class="card"><h2>Quick links</h2><div class="ql"><button data-go="write"><i>📝</i>Prescriptions</button><button data-go="find"><i>👥</i>Patients</button><button data-go="lib"><i>💊</i>Medicine</button><button data-go="scan"><i>🔳</i>QR scan</button><button data-go="line"><i>🕒</i>Timeline</button><button data-go="doc"><i>⚙️</i>Settings</button></div></div><div class="card"><h2>Diagnoses</h2><div id="g3"></div></div></div>
+<div class="tri"><div class="card"><h2>Calendar</h2><div id="cal"></div></div><div class="card"><h2>Recent patients and notes</h2><div id="recent"></div></div><div class="card"><h2>Follow-ups in the next 7 days</h2><div id="week"></div></div></div>
+<div class="charts"><div class="card"><h2>Patients, last 7 days</h2><div id="g1" class="bars"></div></div><div class="card"><h2>Income, 6 months (৳)</h2><div id="g2" class="bars"></div></div><div class="card"><h2>Monthly report</h2><input type="month" id="month"><div id="rep"></div></div></div>
+</section>
+<section id="prof" hidden></section>
+<section id="tpl" hidden><div class="card"><h2>Saved templates</h2><p>Fill in the prescription form and press "Save as template" .</p><div id="tlist"></div></div>
+<div class="card"><h2>Test list (one per line)</h2><textarea id="tests" rows="10"></textarea><p><button class="main" id="tsave">Save list</button></p></div></section>
+<section id="card" hidden><div id="vcard"></div><p class="noprint"><button class="main" onclick="print()">Print / PDF</button></p></section>
+<section id="site" hidden><div class="card" id="sform"><label><input type="checkbox" id="son" style="width:auto"> Make the website public</label><label>About<textarea id="sabout" rows="3"></textarea></label><label>Services (one per line)<textarea id="sserv" rows="4"></textarea></label><label>Appointment phone number<input id="sphone" inputmode="tel"></label><p><button class="main" id="ssave">Save</button> <button id="scopy">Copy link</button></p></div><div id="pub"></div></section>
+<section id="lib" hidden><div class="pbar"><span>💊</span><div><b>Medicine library</b><small>Your own medicine list</small></div><strong id="mcount"></strong></div>
+<div class="search"><input id="mq" placeholder="🔍 Brand or generic name"></div>
+<details class="card"><summary>＋ Add new medicine</summary><div class="g"><label>Brand name and strength<input id="dn"></label><label>Generic<input id="dg"></label><label>Dose<input id="dd" placeholder="1+0+1"></label><label>Duration<input id="dt"></label><label>Instruction<input id="di"></label></div><p><button class="main" id="dadd">Add to list</button></p></details>
+<div id="mlist" class="grid"></div></section>
+<section id="scan" hidden><div class="pbar"><span>▦</span><div><b>QR scanner</b><small>QR on the patient card or prescription</small></div><strong id="scount"></strong></div>
+<div class="cols"><div class="card center"><div class="vf"><video id="cam" playsinline muted hidden></video><span>Camera is off</span><i></i></div><p><button class="main" id="startcam">📷 Start scanner</button> <button id="stopcam">Stop</button></p></div>
+<div><div class="card"><h2>Search by ID</h2><label>Patient ID<input id="sid" placeholder="AAS21-09383"></label><p><button class="main" id="openid">Open record</button></p></div><div class="card"><h2>Recent patients</h2><div id="srecent"></div></div></div></div></section>
+<section id="line" hidden><div class="card"><h2>Clinical timeline</h2><div id="tl"></div></div></section>
+<datalist id="medlist"></datalist>
+
+
+<section id="write" hidden>
+<div class="card g"><label>Template<select id="tsel"></select></label><button id="tkeep">Save as template</button></div>
+<div id="alg" class="card note red" hidden></div>
+<div class="cols"><div><div class="card"><h2><i>1</i>Patient information</h2>
+<div class="g pgrid">
+<label>Phone number<input id="phone" inputmode="tel"></label>
+<label>Patient name<input id="name"></label>
+<label>Age<input id="age"></label>
+<label>Sex<select id="sex"><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></label>
+<label>Weight (kg)<input id="weight" inputmode="decimal"></label>
+<label>Patient ID (leave blank for a new patient)<input id="pid"></label>
+</div>
+<div id="matches"></div>
+</div><div class="card"><h2><i>2</i>Clinical details</h2>
+<div class="g ngrid">
+<label>Chief Complaint<textarea id="cc" rows="3"></textarea></label>
+<label>History<textarea id="hx" rows="3"></textarea></label>
+<label>I/H (previous test results, one per line)<textarea id="ih" rows="3" placeholder="RA - Negative&#10;ECG - Normal"></textarea></label>
+<label>On Examination (BP, Pulse, SpO2…)<textarea id="oe" rows="3"></textarea></label>
+<label>Diagnosis<textarea id="dx" rows="3"></textarea></label>
+<label>Investigation<textarea id="ix" rows="3"></textarea></label><div id="ticks"></div>
+</div>
+</div></div><div><div class="card"><h2><i>3</i>Medicine</h2>
+<div id="meds"></div>
+<button id="add">+ Add another medicine</button>
+</div><div class="card"><h2><i>4</i>Advice and follow-up</h2>
+<div class="g">
+<label>Special advice<textarea id="advice" rows="2"></textarea></label>
+<label>Chamber<select id="chno"></select></label>
+<label>Print language<select id="lang"><option value="en">English</option><option value="bn">&#2476;&#2494;&#2434;&#2482;&#2494;</option></select></label>
+<label>Fee (Tk, not printed)<input id="fee" inputmode="numeric"></label>
+<label>Follow-up date<input id="fdate" type="date"></label>
+<label>Follow-up<input id="follow" placeholder="e.g. Visit after 3 months"></label>
+</div>
+</div></div></div>
+<div class="rxbar"><button id="clear">Clear form</button><button id="prev">Preview</button><button class="main" id="save" disabled>Issue prescription</button></div>
+</section>
+
+<section id="find" hidden><div class="pbar"><span>👥</span><div><b>Patient list</b><small>All patient records in one place</small></div><strong id="fcount"></strong></div>
+<div class="search"><input id="q" placeholder="🔍 ID, phone number or name"></div>
+<div class="ptabs"><button class="main" data-f="all">All</button><button data-f="today">Today</button><button data-f="follow">Follow-up due</button><button data-f="allergy">Has allergy</button></div>
+<div id="list" class="grid"></div></section>
+
+<section id="doc" hidden>
+<div class="card phead"><div class="photo"><img id="dphoto" alt="" hidden><b id="dini">Dr</b></div><div class="pinfo"><h2 id="dname"></h2><div id="dqual"></div></div></div>
+<div class="stats"><div style="--c:#1e40af">Total patients<strong id="d1">0</strong></div><div style="--c:#059669">Total prescriptions<strong id="d2">0</strong></div><div style="--c:#7c3aed">This month<strong id="d3">0</strong></div><div style="--c:#ea580c">Chamber<strong id="d4">0</strong></div></div>
+<div class="ptabs"><button class="main" data-d="0">Identity</button><button data-d="1">Chamber</button><button data-d="2">Logo and signature</button><button data-d="3">Settings and security</button></div>
+<div class="dp card"><h2>Name and qualifications</h2><div class="g"><label>In Bangla (name on the first line)<textarea id="dinfo" rows="8"></textarea></label><label>In English, with BMDC reg.<textarea id="den" rows="8"></textarea></label></div></div>
+<div class="dp card" hidden><h2>Chamber</h2><div class="g"><label>Main chamber<textarea id="chamber" rows="5"></textarea></label><label>Second chamber<textarea id="ch2" rows="5"></textarea></label><label>Third chamber<textarea id="ch3" rows="5"></textarea></label></div></div>
+<div class="dp card" hidden><h2>Photo, logo and signature</h2><div class="g"><div class="up"><img id="pvphoto" alt="" hidden><label>Your photo<input type="file" accept="image/*" id="fphoto"></label></div><div class="up"><img id="pvlogo" alt="" hidden><label>Logo<input type="file" accept="image/*" id="flogo"></label></div><div class="up"><img id="pvsign" alt="" hidden><label>Signature<input type="file" accept="image/*" id="fsign"></label></div></div></div>
+<div class="dp" hidden><div class="card g"><label><input type="checkbox" id="dark" style="width:auto"> Dark mode</label><label><input type="checkbox" id="big" style="width:auto"> Large text</label></div>
+<div class="card"><h2>Fingerprint (Passkey)</h2><p>Add this device once and you will not need a password. Add only your own devices.</p><button class="main" id="pkadd">Add this device</button><div id="pklist"></div></div>
+<div class="card"><h2>Change password</h2><div class="g"><label>Current password<input id="p0" type="password" autocomplete="current-password"></label><label>New password<input id="p1" type="password" autocomplete="new-password"></label><label>Type again<input id="p2" type="password" autocomplete="new-password"></label></div><p><button id="pchange">Change password</button></p></div>
+<div class="card"><h2>Backup</h2><button id="backup">Download all records</button></div></div>
+<p><button class="main" id="dsave" disabled>Save details</button></p>
+<div class="card"><h2>Prescription header preview</h2><div id="dprev"></div></div>
+</section>
+
+<section id="view" hidden>
+<p class="noprint"><button id="back">Go back</button> <button id="again" class="main">New prescription from this</button><br><button id="fix">Correct</button> <button id="pr" onclick="print()">Print / PDF</button> <button id="del" style="color:#c0392b">Delete</button></p>
+<div class="noprint card g"><label>Paper<select id="psize"><option value="A4">A4</option><option value="A5">A5</option><option value="pad">Pre-printed pad (text only)</option></select></label><label>Top space on pad (mm)<input id="ptop" type="number" min="0" max="120"></label><label>Bottom space (mm)<input id="pbot" type="number" min="0" max="100"></label><label>Pad size<select id="padsize"><option>A4</option><option>A5</option></select></label></div>
+<div id="paper"></div>
+</section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+// Supabase → Project Settings → API থেকে বসান (service_role কী কখনোই নয়)
+const SUPABASE_URL="https://hzftcbcdklpgnnvrzqht.supabase.co";
+const SUPABASE_KEY="sb_publishable_nZN3v8lbraSXgb68io_fEA_F8jnE3tX";
+const $=id=>document.getElementById(id);
+const F=['phone','name','age','sex','weight','pid','cc','hx','ih','oe','dx','ix','advice','follow','fee','lang','fdate'];
+let drugs=[],rx=[],doctor={},store=null,current=null;
+const say=t=>$('msg').textContent=t;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const norm=s=>String(s||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).toLowerCase().trim();
+const phoneKey=s=>norm(s).replace(/\D/g,'').replace(/^88/,'');
+
+function tab(t){for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!==t;
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const h={home:['Dashboard','Your daily clinical work'],find:['Patients','One record for each patient'],write:['New prescription','Structured clinical note'],prof:['Patient profile','Full history and prescriptions'],tpl:['Templates','Templates and test list'],card:['Visiting card','Printable card'],site:['Chamber website','Public page'],lib:['Medicine library','Medicines you have prescribed before'],scan:['QR scan','Fast patient lookup'],line:['Timeline','All prescriptions by date'],doc:['Profile','Shown on every prescription'],view:['Prescription preview','Printable prescription']}[t];
+$('title').textContent=h[0];$('sub').textContent=h[1];stopCam();say('');
+if(t==='find')list();if(t==='lib')medList();if(t==='scan')scanPage();if(t==='line')timeline()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+function addMed(m={}){const d=el('div',null,'med'),g=el('div',null,'g');
+for(const[k,l,p]of[['n','Medicine name','Type, e.g. Napa'],['d','Dose','1+0+1'],['t','Duration','Continue / 14 days'],['i','Instruction','Before meals']]){
+const lb=el('label',l),i=el('input');i.dataset.k=k;i.placeholder=p;i.value=m[k]||'';if(k==='n'){i.autocomplete='off';i.onchange=()=>{const old=[...drugs,...rx.flatMap(r=>r.meds)].find(x=>x.n===i.value);if(old)g.querySelectorAll('input').forEach(e=>{if(!e.value)e.value=old[e.dataset.k]||''})}}lb.append(i);g.append(lb)}
+const sc=el('div');for(const[k,list]of[['d',['1+0+1','1+1+1','1+0+0','0+0+1']],['t',['Continue','7 days','14 days']],['i',['Before meals','After meals']]])for(const v of list){const b=el('button',v,'sc');b.type='button';b.onclick=()=>g.querySelector('[data-k="'+k+'"]').value=v;sc.append(b)}
+const x=el('button','Remove');x.onclick=()=>d.remove();d.append(g,sc,x);$('meds').append(d)}
+$('add').onclick=()=>addMed();
+
+let editing=null;
+function fill(r,keepClinical){if(!keepClinical)editing=null;for(const k of F)if(!keepClinical||['phone','name','age','sex','weight','pid'].includes(k))$(k).value=r[k]||({sex:'Female',lang:'en'}[k]||'');
+if(!keepClinical){$('meds').textContent='';(r.meds&&r.meds.length?r.meds:[{}]).forEach(addMed)}$('matches').textContent='';allergyNote();setTimeout(ticks,0)}
+$('clear').onclick=()=>fill({});
+
+$('phone').oninput=()=>{const p=phoneKey($('phone').value),box=$('matches');box.textContent='';if(p.length<11)return;
+const seen=new Set();for(const r of rx){if(phoneKey(r.phone)!==p||seen.has(r.pid))continue;seen.add(r.pid);
+const b=el('button','Existing patient: '+r.name+' ('+r.pid+')');b.onclick=()=>fill(r,true);box.append(b)}};
+
+const rxRow=(r,label)=>{const d=el('div',null,'row'),v=el('button','View');v.onclick=()=>show(r);d.append(el('span',label),v);return d};
+let pfilter='all';
+const initials=n=>n.replace(/^(mrs?|ms)\.?\s+/i,'').slice(0,2).toUpperCase();
+function list(){const q=norm($('q').value),p=phoneKey(q),box=$('list');box.textContent='';
+const by=new Map();for(const r of rx)by.set(r.pid,[...(by.get(r.pid)||[]),r]);
+const n=new Date(),today=n.toLocaleDateString('en-GB'),iso=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+const hit=[...by].filter(([pid,a])=>{const x=a.find(r=>!r.replaced)||a[0];
+if(q&&!(norm(pid).includes(q)||norm(x.name).includes(q)||(p.length>3&&phoneKey(x.phone).includes(p))))return false;
+if(pfilter==='today')return a.some(r=>r.date===today);if(pfilter==='follow')return a.some(r=>!r.replaced&&r.fdate>=iso);if(pfilter==='allergy')return!!patient(pid).allergy;return true});
+$('fcount').textContent=hit.length;
+for(const[pid,a]of hit.slice(0,60)){const live=a.filter(r=>!r.replaced),x=live[0]||a[0],info=patient(pid),c=el('div',null,'card tile');
+const top=el('div',null,'thead'),av=el('div',info.photo?null:initials(x.name),'av');if(info.photo){const i=el('img');i.src=info.photo;av.append(i)}
+const who=el('div');who.append(el('b',x.name),el('small',pid));top.append(av,who);c.append(top,el('div',[x.sex,x.age&&x.age+' yrs',x.phone].filter(Boolean).join(' • '),'meta'),el('div','Visits '+live.length+' • Last '+x.date,'meta'));
+if(info.allergy)c.append(el('span','⚠ '+info.allergy,'chip warn'));
+for(const d of[...new Set(live.flatMap(r=>(r.dx||'').split(/[\n;,]/).map(t=>t.trim()).filter(Boolean)))].slice(0,3))c.append(el('span',d,'chip'));
+const act=el('div',null,'acts');act.append(profBtn(pid),btn('✚ Rx',()=>{fill(x,true);for(const k of ['cc','ih','hx','oe','dx','ix','advice','follow','fee','fdate'])$(k).value='';$('meds').textContent='';addMed();editing=null;allergyNote();tab('write')}));
+if(x.phone){const t=el('a','☎ Call','abtn');t.href='tel:'+x.phone;act.append(t)}c.append(act);box.append(c)}
+if(!hit.length)box.append(el('p','No patient found.'))}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{pfilter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('main',x===b));list()});
+function medList(){const q=norm($('mq').value),box=$('mlist');box.textContent='';const m=new Map(),used=new Map();for(const x of drugs)m.set(x.n,x);
+for(const r of rx)for(const x of r.meds){if(!m.has(x.n))m.set(x.n,x);if(!r.replaced)used.set(x.n,(used.get(x.n)||0)+1)}
+const all=[...m.values()].filter(x=>!q||norm(x.n+' '+(x.g||'')).includes(q)).sort((a,b)=>(used.get(b.n)||0)-(used.get(a.n)||0));$('mcount').textContent=all.length;
+for(const x of all){const c=el('div',null,'card tile'),top=el('div',null,'thead'),who=el('div');who.append(el('b',x.n),el('small',x.g||'No generic entered'));top.append(el('div','💊','av'),who);c.append(top);
+for(const v of[x.d,x.t,x.i])if(v)c.append(el('span',v,'chip'));c.append(el('div','Used: '+(used.get(x.n)||0)+' times','meta'));
+const act=el('div',null,'acts');act.append(btn('＋ Add to prescription',()=>{document.querySelectorAll('#write .med').forEach(e=>{if(!e.querySelector('input').value)e.remove()});addMed(x);tab('write');say(x.n+' added. Check the dose.')},'main'));
+if(x.id)act.append(btn('Delete',async()=>{if(confirm(x.n+' : delete from the list?'))try{await store.del(x.id);medList()}catch(e){say('Could not delete.')}}));c.append(act);box.append(c)}
+if(!all.length)box.append(el('p','No medicines. Press "Add new medicine" .'))}
+function scanPage(){const box=$('srecent');box.textContent='';const seen=new Set();for(const r of rx){if(seen.has(r.pid))continue;seen.add(r.pid);const d=el('div',null,'row');d.append(el('span',r.name+' • '+r.pid),profBtn(r.pid));box.append(d);if(seen.size===4)break}$('scount').textContent=''}
+$('stopcam').onclick=()=>stopCam();
+$('mq').oninput=medList;
+$('dadd').onclick=async()=>{const x={type:'drug',id:'drug'+Date.now()};for(const k of 'ngdti')x[k]=$('d'+k).value.trim();if(!x.n)return say('Enter the medicine name.');
+try{await store.put(x.id,x);for(const k of 'ngdti')$('d'+k).value='';medList();say('Added to the list.')}catch(e){say('Not saved.')}};
+function timeline(){const box=$('tl');box.textContent='';for(const r of rx.slice(0,60)){const d=el('div',null,'tl');d.append(el('span',r.date,'chip'),rxRow(r,r.name+(r.dx?' • '+r.dx:'')+(r.replaced?' • Old version':'')));box.append(d)}
+if(!rx.length)box.textContent='No data yet.'}
+let stream=null;
+function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true}
+function openId(id){
+{const c=String(id).split('#c=')[1];if(c){const p=patients.find(p=>p.card&&p.card.id===c.split('.')[0]);if(p)return profile(p.pid);return say('This card does not belong to your patients.')}}
+const t=String(id).split('#v=')[1];if(t){const r=rx.find(x=>x.token===t);return r?show(r):say('This prescription was not found.')}
+if(!rx.some(r=>norm(r.pid)===norm(id)))return say('No patient found with this ID.');profile(rx.find(r=>norm(r.pid)===norm(id)).pid)}
+$('openid').onclick=()=>openId($('sid').value);
+$('startcam').onclick=async()=>{if(!window.BarcodeDetector)return say('This browser cannot scan. Search by ID.');
+try{stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('cam');v.srcObject=stream;v.hidden=false;await v.play();
+const det=new BarcodeDetector({formats:['qr_code']}),mine=stream;
+const loop=async()=>{if(stream!==mine)return;const f=await det.detect(v).catch(()=>[]);if(f[0])return openId(f[0].rawValue);setTimeout(loop,300)};loop()}
+catch(e){say('Camera did not start. Allow camera access.')}};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+function report(){if(!$('month').value){const n=new Date();$('month').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')}
+const ym=r=>r.date.slice(6)+'-'+r.date.slice(3,5),m=$('month').value,live=rx.filter(r=>!r.replaced),a=live.filter(r=>ym(r)===m),ids=new Set(a.map(r=>r.pid));
+const back=[...ids].filter(id=>live.some(r=>r.pid===id&&ym(r)<m)).length;
+const top=list=>{const c=new Map();for(const x of list)c.set(x,(c.get(x)||0)+1);return[...c].sort((p,q)=>q[1]-p[1]).slice(0,5).map(([k,v])=>k+' ('+v+')').join(', ')||'None'};
+const box=$('rep');box.textContent='';for(const[k,v]of[['Prescriptions',a.length],['Patients',ids.size],['New patients',ids.size-back],['Returning patients',back],['Income (৳)',a.reduce((n,r)=>n+(Number(norm(r.fee).replace(/,/g,''))||0),0)],['Top diagnoses',top(a.flatMap(r=>(r.dx||'').split(/[\n;,]/).map(t=>t.trim()).filter(Boolean)))],['Top medicines',top(a.flatMap(r=>r.meds.map(x=>x.n)))]]){const d=el('div',null,'row');d.append(el('span',k),el('strong',String(v)));box.append(d)}}
+$('month').onchange=report;
+function bars(id,data){const box=$(id),max=Math.max(1,...data.map(d=>d[1]));box.textContent='';
+for(const[label,v]of data){const c=el('div'),i=el('i');i.style.height=Math.round(v/max*90)+'px';c.append(el('b',String(v)),i,el('span',label));box.append(c)}}
+let calOut;
+function calendar(live,now,iso){const g=$('cal'),y=now.getFullYear(),m=now.getMonth();g.textContent='';
+const grid=el('div',null,'cal');['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>grid.append(el('small',d)));
+for(let i=new Date(y,m,1).getDay();i>0;i--)grid.append(el('span'));
+for(let n=1,last=new Date(y,m+1,0).getDate();n<=last;n++){const key=iso(new Date(y,m,n)),a=live.filter(r=>r.fdate===key),b=el('button',String(n),(n===now.getDate()?'now':'')+(a.length?' has':''));
+b.onclick=()=>{const out=calOut;out.textContent='';a.forEach(r=>out.append(rxRow(r,r.name)));if(!a.length)out.textContent='No follow-ups on this day.'};grid.append(b)}
+const out=el('div');out.id='calday';g.append(el('b',now.toLocaleDateString('en-GB',{month:'long',year:'numeric'})),grid,out);calOut=out}
+const dmy=d=>d.split('-').reverse().join('/');
+const profBtn=pid=>{const b=el('button','Profile','main');b.onclick=()=>profile(pid);return b};
+let patients=[],reports=[],ptab=0;
+const patient=pid=>patients.find(p=>p.pid===pid)||{};
+async function shrink(file,max){const im=await createImageBitmap(file),f=Math.min(1,max/Math.max(im.width,im.height)),c=el('canvas');
+c.width=im.width*f;c.height=im.height*f;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.65)}
+function picker(text,fn){const l=el('label',text,'pick'),i=el('input');i.type='file';i.accept='image/*';i.hidden=true;i.onchange=()=>i.files[0]&&fn(i.files[0]);l.append(i);return l}
+const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.onclick=fn;return b};
+async function savePatient(pid,change){const id='pt:'+pid;try{await store.put(id,{...patient(pid),...change,type:'patient',id,pid});profile(pid);say('Saved.')}catch(e){say('Not saved.')}}
+function allergyNote(){const a=patient($('pid').value).allergy;$('alg').hidden=!a;$('alg').textContent=a?'⚠ Allergy: '+a:''}
+function profile(pid){const all=rx.filter(r=>r.pid===pid);if(!all.length)return say('No patient found with this ID.');
+tab('prof');const box=$('prof');box.textContent='';const live=all.filter(r=>!r.replaced),x=live[0]||all[0],p=patient(pid),files=reports.filter(r=>r.pid===pid).sort((a,b)=>b.at-a.at);
+const n=new Date(),td=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+const next=live.map(r=>r.fdate).filter(d=>d&&d>=td).sort()[0];
+const card=(parent,title,cls)=>{const c=el('div',null,cls||'card');if(title)c.append(el('h2',title));parent.append(c);return c};
+const newRx=()=>{fill(x,true);for(const k of ['cc','ih','hx','oe','dx','ix','advice','follow','fee','fdate'])$(k).value='';$('meds').textContent='';addMed();editing=null;allergyNote();tab('write')};
+const addReport=picker('⬆ Add report',async f=>{const title=prompt('Report name (e.g. CBC)');if(!title)return;const id='rep'+Date.now();
+try{await store.put(id,{type:'report',id,pid,at:Date.now(),date:new Date().toLocaleDateString('en-GB'),title,img:await shrink(f,1100)});profile(pid);say('Report added.')}catch(e){say('Report not saved.')}});
+const head=card(box,null,'card phead'),ph=el('div',null,'photo');
+if(p.photo){const i=el('img');i.src=p.photo;ph.append(i)}else ph.append(el('b',x.name.replace(/^(mrs?|ms)\.?\s+/i,'').slice(0,2).toUpperCase()));
+ph.append(picker('📷',async f=>savePatient(pid,{photo:await shrink(f,240)})));
+const info=el('div',null,'pinfo');info.append(el('h2',x.name),btn('ID: '+pid+' ⧉',()=>navigator.clipboard?.writeText(pid).then(()=>say('ID copied.')),'pid'));
+const facts=el('div',null,'facts');for(const[k,v]of[['Age',x.age],['Sex',x.sex],['Blood group',p.blood],['Phone',x.phone],['Address',p.address]]){const d=el('div',k);d.append(el('b',v||'—'));facts.append(d)}info.append(facts);
+const qr=el('div',null,'pqr');if(window.qrcode){const c=qrcode(0,'M');c.addData(pid);c.make();qr.innerHTML=c.createImgTag(3,4)}qr.append(el('small','Patient QR'));head.append(ph,info,qr);
+const st=card(box,null,'stats');for(const[c,v,k]of[['#1e40af',live.length,'Total prescriptions'],['#059669',files.length,'Uploaded reports'],['#7c3aed',all[all.length-1].date,'First visit'],['#ea580c',next?dmy(next):'—','Next follow-up']]){const d=el('div',k);d.style.setProperty('--c',c);d.append(el('strong',String(v)));st.append(d)}
+const tabs=card(box,null,'ptabs'),body=card(box,null,'pbody');
+const go=i=>{ptab=i;profile(pid)};
+['Overview','Prescriptions','Medical history','Report','Timeline'].forEach((t,i)=>tabs.append(btn(t,()=>go(i),i===ptab?'main':'')));
+const rxList=(c,a)=>{a.forEach(r=>c.append(rxRow(r,r.date+' • '+(r.dx||'Prescriptions')+(r.replaced?' (old)':''))))};
+const repList=(c,a)=>{for(const f of a){const d=el('div',null,'row');d.append(el('span',f.title+' • '+f.date));
+if(f.img){d.append(btn('View',()=>{const v=el('img',null,'full');v.src=f.img;v.onclick=()=>v.remove();document.body.append(v)}));const dl=el('a','⬇');dl.href=f.img;dl.download=f.title+'.jpg';d.append(dl)}
+d.append(btn('Delete',async()=>{if(confirm(f.title+' : delete?'))try{await store.del(f.id);profile(pid)}catch(e){say('Could not delete.')}}));c.append(d)}
+if(!a.length)c.append(el('p','No reports.'))};
+const timeline=(c,a)=>{const ev=[...a.map(r=>({at:r.at,date:r.date,t:'Prescriptions',d:[r.dx,r.meds.map(m=>m.n).join(', ')].filter(Boolean).join(' — ')})),...files.map(f=>({at:f.at,date:f.date,t:'Report',d:f.title}))].sort((p,q)=>q.at-p.at);
+for(const e of ev){const d=el('div',null,'tl');d.append(el('span',e.date+' • '+e.t,'chip'),el('div',e.d));c.append(d)}};
+if(ptab===1)rxList(card(body,'Prescription history'),all);
+else if(ptab===2){const c=card(body,'Medical history');for(const r of live){const d=el('div',null,'tl');d.append(el('span',r.date,'chip'));
+for(const[k,t]of[['cc','Complaint'],['hx','History'],['ih','I/H'],['oe','Examination'],['dx','Diagnosis'],['ix','Investigation'],['advice','Advice']])if(r[k])d.append(el('div',t+': '+r[k]));if(r.weight)d.append(el('div','Weight: '+r.weight+' kg'));c.append(d)}}
+else if(ptab===3){const c=card(body,'Report');c.append(addReport);repList(c,files)}
+else if(ptab===4)timeline(card(body,'Timeline'),live);
+else{body.className='pbody tri';const a=el('div'),b=el('div'),c=el('div');body.append(a,b,c);
+const pc=card(a,'Patient information'),fields=[['blood','Blood group'],['address','Address'],['allergy','Allergy'],['ecName','Emergency contact (name and relation)'],['ecPhone','Emergency phone']],form=el('div'),inp={};
+for(const[k,t]of fields){const l=el('label',t),i=el('input');i.value=p[k]||'';inp[k]=i;l.append(i);form.append(l)}form.hidden=true;
+form.append(btn('Save',()=>savePatient(pid,Object.fromEntries(fields.map(([k])=>[k,inp[k].value.trim()]))),'main'));
+pc.append(btn('✎ Add or edit details',()=>{form.hidden=!form.hidden}),form);
+const note=(cls,t,v)=>{const d=card(a,t,'card note '+cls);d.append(el('div',v))};
+note('red','Allergy alert',p.allergy||'No allergy recorded.');
+note('green','Medicines on the last prescription',x.meds.map(m=>[m.n,m.d].filter(Boolean).join(' ')).join(', '));
+note('amber','Emergency contact',[p.ecName,p.ecPhone].filter(Boolean).join(' | ')||'Not added.');
+timeline(card(b,'Medical timeline'),live.slice(0,5));
+rxList(card(c,'Recent prescriptions'),live.slice(0,3));repList(card(c,'Recent reports'),files.slice(0,3));
+const q=card(c,'Quick actions');q.append(btn('℞ New prescription',newRx,'main'),addReport)}
+}
+function docPage(){const [name,...q]=($('dinfo').value||'Your name').split('\n');
+$('dname').textContent=name;$('dqual').textContent=q.join(' • ');
+for(const k of ['photo','logo','sign']){const src=pics[k]||doctor[k],i=$('pv'+k);i.hidden=!src;if(src)i.src=src}
+const src=pics.photo||doctor.photo;$('dphoto').hidden=!src;$('dini').hidden=!!src;if(src)$('dphoto').src=src;
+const live=rx.filter(r=>!r.replaced),m=new Date().toLocaleDateString('en-GB').slice(3);
+$('d1').textContent=new Set(live.map(r=>r.pid)).size;$('d2').textContent=live.length;$('d3').textContent=live.filter(r=>r.date.slice(3)===m).length;
+$('d4').textContent=['chamber','ch2','ch3'].filter(k=>doctor[k]).length;
+const box=$('dprev');box.textContent='';const h=el('div',null,'head');for(const id of ['dinfo','den']){const d=el('div'),[n,...more]=$(id).value.split('\n');d.append(el('strong',n),el('div',more.join('\n')));h.append(d)}
+box.append(h,el('div',$('chamber').value,'chm'))}
+for(const id of ['dinfo','den','chamber'])$(id).oninput=docPage;
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('main',x===b));document.querySelectorAll('.dp').forEach((p,i)=>p.hidden=i!==+b.dataset.d)});
+const TESTS=['CBC','RBS','S. Creatinine','Lipid Profile','S. TSH','S.GPT','Urine R/M/E','ECG','Echocardiogram','Chest X-ray P/A','USG Whole Abdomen','Spirometry'];
+let tpls=[],testList=TESTS,site={};
+const lines=v=>String(v||'').split('\n').map(t=>t.trim()).filter(Boolean);
+function ticks(){const box=$('ticks'),have=lines($('ix').value);box.textContent='';for(const t of testList){const b=el('button',t,'sc'+(have.includes(t)?' main':''));b.type='button';
+b.onclick=()=>{const a=lines($('ix').value);$('ix').value=(a.includes(t)?a.filter(v=>v!==t):[...a,t]).join('\n');ticks()};box.append(b)}}
+function tplPage(){const sel=$('tsel');sel.textContent='';const o=el('option','Choose a template');o.value='';sel.append(o);const box=$('tlist');box.textContent='';
+for(const t of tpls){const p=el('option',t.name);p.value=t.id;sel.append(p);const d=el('div',null,'row'),k=el('button','Delete');k.onclick=async()=>{if(confirm(t.name+' : delete?'))try{await store.del(t.id)}catch(e){say('Could not delete.')}};d.append(el('span',t.name+' • '+t.meds.map(m=>m.n).join(', ')),k);box.append(d)}
+if(!tpls.length)box.textContent='No templates yet.';$('tests').value=testList.join('\n');ticks()}
+$('ix').oninput=ticks;
+$('tsel').onchange=()=>{const t=tpls.find(x=>x.id===$('tsel').value);if(!t)return;for(const k of ['cc','dx','ix','advice','follow'])$(k).value=t[k]||'';$('meds').textContent='';t.meds.forEach(addMed);ticks();say('Template applied. Check medicines and doses for this patient.')};
+$('tkeep').onclick=async()=>{const r=collect();if(!r.meds.length)return say('Enter at least one medicine.');const name=prompt('Template name');if(!name)return;const id='tpl'+Date.now();
+try{await store.put(id,{type:'tpl',id,name,cc:r.cc,dx:r.dx,ix:r.ix,advice:r.advice,follow:r.follow,meds:r.meds});say('Template saved.')}catch(e){say('Not saved.')}};
+$('tsave').onclick=async()=>{try{await store.put('tests',{type:'tests',id:'tests',list:lines($('tests').value)});say('List saved.')}catch(e){say('Not saved.')}};
+const SITE_URL='https://prescription-agkk.vercel.app/#site';
+const qrImg=text=>{const d=el('div');if(window.qrcode){const c=qrcode(0,'M');c.addData(text);c.make();d.innerHTML=c.createImgTag(3,4)}return d};
+function visiting(){const box=$('vcard');box.textContent='';const c=el('div',null,'vc'),a=el('div'),[name,...q]=lines(doctor.info||'Your name');
+const phone=site.phone||'';a.append(el('strong',name),el('div',q.slice(0,3).join('\n')),el('div',lines(doctor.chamber).join('\n')),el('b',phone?'☎ '+phone:''));
+c.append(a);if(site.on==='true'||phone)c.append(qrImg(site.on==='true'?SITE_URL:'tel:'+phone));box.append(c)}
+function sitePage(d){const box=$('pub');box.textContent='';const [name,...q]=lines(d.info||'');
+const h=el('div',null,'hero'),t=el('div');t.append(el('b',name||'Chamber'),el('div',q.join(' • ')));h.append(t);if(d.photo){const i=el('img',null,'dimg');i.src=d.photo;h.append(i)}box.append(h);
+const card=(title,text)=>{if(!text)return;const c=el('div',null,'card');c.append(el('h2',title),el('div',text,'pre'));box.append(c)};
+card('About',d.about);card('Services',lines(d.services).map(v=>'✔ '+v).join('\n'));for(const k of ['chamber','ch2','ch3'])card('Chamber',d[k]);
+if(d.phone){const a=el('a','☎ Call for an appointment: '+d.phone,'call');a.href='tel:'+d.phone;box.append(a)}}
+const siteData=()=>({...doctor,about:site.about,services:site.services,phone:site.phone});
+$('ssave').onclick=async()=>{try{await store.put('site',{type:'site',id:'site',on:String($('son').checked),about:$('sabout').value,services:$('sserv').value,phone:$('sphone').value.trim()});say($('son').checked?'Website is live.':'Saved. The website is off.')}catch(e){say('Not saved.')}};
+$('scopy').onclick=()=>navigator.clipboard?.writeText(SITE_URL).then(()=>say('Link copied.'));
+function extras(items){tpls=items.filter(i=>i.type==='tpl');testList=(items.find(i=>i.type==='tests')||{}).list||TESTS;site=items.find(i=>i.type==='site')||{};
+$('son').checked=site.on==='true';$('sabout').value=site.about||'';$('sserv').value=site.services||'';$('sphone').value=site.phone||'';tplPage();visiting();sitePage(siteData())}
+function home(){const live=rx.filter(r=>!r.replaced),now=new Date(),day=d=>d.toLocaleDateString('en-GB');
+const t=day(now),y=day(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)),lm=day(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(3);
+const sum=a=>a.reduce((n,r)=>n+(Number(norm(r.fee).replace(/,/g,''))||0),0),people=a=>new Set(a.map(r=>r.pid)).size;
+const on=d=>live.filter(r=>r.date===d),inMonth=m=>live.filter(r=>r.date.slice(3)===m);
+const diff=(a,b,w)=>a===b?'Same as '+w:(a>b?'▲ ':'▼ ')+Math.abs(a-b)+' vs '+w;
+$('today').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('hello').textContent=(doctor.en||doctor.info||'Welcome').split('\n')[0];
+$('hours').textContent=chamberText().split('\n').slice(0,2).join(' • ');
+$('k1').textContent=people(on(t));$('k1c').textContent=diff(people(on(t)),people(on(y)),'yesterday');
+$('k2').textContent=sum(on(t));$('k2c').textContent=diff(sum(on(t)),sum(on(y)),'yesterday');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),td=iso(now),end=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
+const due=live.filter(r=>r.fdate===td),week=live.filter(r=>r.fdate>td&&r.fdate<=end).sort((a,b)=>a.fdate.localeCompare(b.fdate));
+$('k3').textContent=people(due);$('k3c').textContent='In next 7 days: '+people(week);
+const fill2=(id,a,f,empty)=>{const g=$(id);g.textContent='';a.slice(0,6).forEach(r=>g.append(rxRow(r,f(r))));if(!a.length)g.textContent=empty};
+fill2('due',due,r=>r.name+' • '+(r.phone||r.pid),'No follow-ups today.');
+fill2('week',week,r=>r.fdate.split('-').reverse().join('/')+' • '+r.name,'No follow-ups.');
+calendar(live,now,iso);
+$('k4').textContent=people(live);
+bars('g1',[6,5,4,3,2,1,0].map(n=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-n);return[day(d).slice(0,5),people(on(day(d)))]}));
+bars('g2',[5,4,3,2,1,0].map(n=>{const d=new Date(now.getFullYear(),now.getMonth()-n,1);return[d.toLocaleDateString('en-GB',{month:'short'}),sum(inMonth(day(d).slice(3)))]}));
+const c=new Map();for(const r of live)for(const x of(r.dx||'').split(/[\n;,]/).map(v=>v.trim()).filter(Boolean))c.set(x,(c.get(x)||0)+1);
+const top=[...c].sort((p,q)=>q[1]-p[1]).slice(0,5),g=$('g3');g.textContent='';
+const col=['#2563eb','#14b8a6','#f59e0b','#ef4444','#8b5cf6'],tot=top.reduce((n,x)=>n+x[1],0);
+if(top.length){let at=0;const d=el('div',null,'donut');d.style.background='conic-gradient('+top.map((x,i)=>{const from=at;at+=x[1]/tot*100;return col[i]+' '+from+'% '+at+'%'}).join()+')';d.append(el('span',String(tot)));g.append(d);
+top.forEach(([k,v],i)=>{const l=el('div',null,'leg');l.style.borderColor=col[i];l.append(el('span',k),el('b',String(v)));g.append(l)})}else g.textContent='No data yet.';
+const box=$('recent');box.textContent='';live.slice(0,5).forEach(r=>box.append(rxRow(r,r.name+' • '+r.date+(r.cc?'\n'+r.cc.slice(0,60):''))));
+if(!live.length)box.textContent='No prescriptions yet.';report();search();docPage();
+$('medlist').textContent='';for(const n of new Set([...drugs.map(x=>x.n),...rx.flatMap(r=>r.meds.map(m=>m.n))])){const o=el('option');o.value=n;$('medlist').append(o)}}
+$('q').oninput=list;
+function search(){const q=norm($('hq').value),p=phoneKey(q),box=$('hres');box.textContent='';if(!q)return;
+const seen=new Set();for(const r of rx){if(r.replaced||seen.has(r.pid)||!(norm(r.pid).includes(q)||norm(r.name).includes(q)||(p.length>3&&phoneKey(r.phone).includes(p))))continue;
+seen.add(r.pid);const row=el('div',null,'row');row.append(el('span',r.name+' • '+r.pid),profBtn(r.pid));box.append(row);if(seen.size===5)break}
+if(!seen.size)box.textContent='No patient found.'}
+$('hq').oninput=search;
+for(const i of ['hq','q'])$(i).onkeydown=e=>{const m=e.key==='Enter'&&rx.find(r=>norm(r.pid)===norm($(i).value));if(m)profile(m.pid)};
+
+const PUBLIC_URL='https://prescription-agkk.vercel.app/';
+function show(r){render(r);tab('view');window.scrollTo(0,0)}
+const BN={'Continue':'\u099a\u09b2\u09ac\u09c7','Before meals':'\u0996\u09be\u09ac\u09be\u09b0 \u0986\u0997\u09c7','After meals':'\u0996\u09be\u09ac\u09be\u09b0 \u09aa\u09b0\u09c7'},EN=Object.fromEntries(Object.entries(BN).map(([a,b])=>[b,a]));
+const tr=(v,en)=>!v?v:en?EN[v]||v.replace(/[\u09e6-\u09ef]/g,d=>d.charCodeAt(0)-2534).replace(/\u09a6\u09bf\u09a8/g,'days').replace(/\u09ae\u09be\u09b8/g,'months'):BN[v]||v.replace(/\bdays?\b/g,'\u09a6\u09bf\u09a8').replace(/\bmonths?\b/g,'\u09ae\u09be\u09b8');
+function render(r){const en=r.lang==='en';current=r;const P=$('paper');P.textContent='';
+const h=el('div',null,'head');for(const t of [r.doctor||doctor.info,r.docEn||doctor.en]){const d=el('div'),[n,...more]=String(t||'').split('\n');d.append(el('strong',n),el('div',more.join('\n')));h.append(d)}
+const pt=el('div',null,'pt');const sx={'\u09ae\u09b9\u09bf\u09b2\u09be':'F','\u09aa\u09c1\u09b0\u09c1\u09b7':'M','\u0985\u09a8\u09cd\u09af\u09be\u09a8\u09cd\u09af':'Other',Female:'F',Male:'M'}[r.sex]||r.sex;
+for(const[k,v,c]of[['Date',r.date,'b dt'],['Name',r.name,'b'],['Age',r.age,'b'],['Sex',sx,'b'],['Weight',r.weight&&r.weight+' kg'],['ID',r.pid,'b'],['Phone',r.phone]]){if(!v)continue;const x=el('span',null,c);x.append(el('small',k+': '),el('span',v));pt.append(x)}
+const body=el('div',null,'body'),L=el('div'),R=el('div');
+for(const[k,t]of[['cc','Chief Complaint'],['hx','History'],['ih','I/H'],['oe','On Examination'],['dx','Diagnosis'],['ix','Investigation']])if(r[k])L.append(el('b',t),el('div',r[k]));
+const ol=el('ol');for(const m of r.meds){const li=el('li'),row=el('div',null,'dose');const extra=m.s&&!m.n.toLowerCase().replace(/\s/g,'').includes(m.s.toLowerCase().replace(/\s/g,''))?' '+m.s:'';
+li.append(el('strong',m.n+extra));for(const v of[m.d,m.t,m.i])row.append(el('span',tr(v,en)||''));li.append(row);ol.append(li)}
+R.append(el('b','Rx'),ol);if(r.advice)R.append(el('b',en?'Advice':'\u0989\u09aa\u09a6\u09c7\u09b6'),el('div',r.advice));if(r.follow||r.fdate)R.append(el('b',en?'Follow-up':'\u09ab\u09b2\u09cb-\u0986\u09aa'),el('div',[r.fdate&&r.fdate.split('-').reverse().join('/'),r.follow].filter(Boolean).join(' • ')));
+body.append(L,R);
+const ft=el('div',null,'foot'),qr=el('div');
+if(window.qrcode){const c=qrcode(0,'M');c.addData(r.token&&!r.draft?PUBLIC_URL+'#v='+r.token:r.pid);c.make();qr.innerHTML=c.createImgTag(3,6)}
+qr.append(el('div',r.pid));ft.append(qr,el('div','_______________\n'+(en?'Signature':'\u09b8\u09cd\u09ac\u09be\u0995\u09cd\u09b7\u09b0')));ft.lastChild.style.whiteSpace='pre-line';
+const pic=(src,cls)=>{const i=el('img',null,cls);i.src=src;return i};
+const logo=r.logo||doctor.logo,sign=r.sign||doctor.sign;if(logo)h.insertBefore(pic(logo,'logo'),h.lastChild);if(sign&&!r.draft)ft.lastChild.prepend(pic(sign,'sign'),'\n');
+if(r.draft)P.append(el('h2',r.lang==='bn'?'\u0996\u09b8\u09a1\u09bc\u09be: \u098f\u0996\u09a8\u09cb \u0987\u09b8\u09cd\u09af\u09c1 \u09b9\u09af\u09bc\u09a8\u09bf':'DRAFT: not issued yet'));for(const id of ['again','pr','del'])if($(id))$(id).hidden=!!r.draft;if($('fix'))$('fix').hidden=!!(r.draft||r.replaced);
+if(r.replaced)P.append(el('h2',r.lang==='en'?'This prescription has been replaced by a newer one':'\u098f\u099f\u09bf \u09aa\u09c1\u09b0\u09a8\u09cb \u09b8\u0982\u09b8\u09cd\u0995\u09b0\u09a3, \u09aa\u09b0\u09c7 \u09b8\u0982\u09b6\u09cb\u09a7\u09a8 \u0995\u09b0\u09be \u09b9\u09af\u09bc\u09c7\u099b\u09c7'));P.append(h,pt,body,ft,el('div',r.chamber||doctor.chamber||'','chm'))}
+$('del').onclick=async()=>{const r=current;if(!confirm(r.name+' ('+r.pid+': permanently delete the prescription dated '+r.date+' ?'))return;
+try{if(seriesNo(r.pid)>=0)await store.put('seq',{type:'seq',n:nextNo()});await store.del('rx'+r.at);const prev=rx.find(x=>x.at===r.prevAt);if(prev){const{replaced,...p}=prev;await store.put('rx'+p.at,p)}tab('find');say('Prescription deleted.')}
+catch(e){say('Not deleted. Try again.')}};
+$('back').onclick=()=>tab(current.draft?'write':'find');
+$('fix').onclick=()=>{const old=current;fill(old);editing=old;tab('write');say('Fix the mistake and press Issue. The old one stays in history.')};
+$('again').onclick=()=>{fill(current);tab('write');say('Previous prescription copied. Change as needed and save.')};
+
+// রোগীর আইডি: AA + নামের ১ম অক্ষর + বয়স - ফোনের শেষ ৫ ডিজিট
+function seriesNo(pid){const m=String(pid).match(/^([A-Z]{2,3})[^\d-]\d+-\d{5}(-\d+)?$/);if(!m)return-1;
+const v=[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-65,0);return m[1].length===3?676+v:v}
+function seriesCode(n){const len=n<676?2:3;let v=n<676?n:n-676,t='';for(let i=0;i<len;i++){t=String.fromCharCode(65+v%26)+t;v=Math.floor(v/26)}return t}
+function makeId(r,n){const name=r.name.replace(/^((mrs?|ms|mst|md|dr)\b\.?|মোছাঃ|মোঃ|ডাঃ)\s*/gi,'').trim()||r.name;
+const base=seriesCode(Math.floor(n/10000))+[...name][0].toUpperCase()+parseInt(norm(r.age),10)+'-'+phoneKey(r.phone).slice(-5);
+let id=base;for(let k=2;rx.some(x=>x.pid===id);k++)id=base+'-'+k;return id}
+/* 8 characters from A-Z and 0-9, at least 2 letters and 1 digit, never one already in use */
+function newCode(){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',used=new Set(rx.map(r=>r.vcode));
+for(;;){let t='';while(t.length<8)for(const b of crypto.getRandomValues(new Uint8Array(16)))if(b<252&&t.length<8)t+=A[b%36];
+if((t.match(/[A-Z]/g)||[]).length>=2&&/\d/.test(t)&&!used.has(t))return t}}
+let seqSaved=0;
+const nextNo=()=>Math.max(seqSaved,new Set(rx.filter(r=>seriesNo(r.pid)>=0).map(r=>r.pid)).size);
+function collect(){const r={};F.forEach(k=>r[k]=$(k).value.trim());
+r.meds=[...document.querySelectorAll('.med')].map(d=>Object.fromEntries([...d.querySelectorAll('input')].map(i=>[i.dataset.k,i.value.trim()]))).filter(m=>m.n);return r}
+$('prev').onclick=()=>{const r=collect();if(!r.name||!r.meds.length)return say('Enter the patient name and at least one medicine.');
+r.pid=r.pid||'DRAFT';r.date=new Date().toLocaleDateString('en-GB');r.draft=true;show(r)};
+$('save').onclick=async()=>{const r=collect();
+if(!r.name||!r.meds.length)return say('Enter the patient name and at least one medicine.');
+const now=new Date();let used=null;
+if(!r.pid){if(!parseInt(norm(r.age),10)||phoneKey(r.phone).length<5)return say('Enter age and mobile number for a new patient ID.');used=nextNo();r.pid=makeId(r,used)}
+Object.assign(r,{token:crypto.randomUUID(),vcode:newCode(),type:'rx',at:now.getTime(),date:now.toLocaleDateString('en-GB'),doctor:doctor.info||'',docEn:doctor.en||'',chamber:chamberText()});
+const old=editing;if(old){r.date=old.date;r.ver=(old.ver||1)+1;r.prevAt=old.at}
+$('save').disabled=true;
+try{await store.put('rx'+r.at,r);if(old)await store.put('rx'+old.at,{...old,replaced:r.at}).catch(()=>say('The old one was not marked.'));if(used!==null)await store.put('seq',{type:'seq',n:used+1}).catch(()=>{});fill({});show(r);say('Saved.')}
+catch(e){say('Not saved. Check the internet and try again.')}
+$('save').disabled=false};
+
+const pics={};
+for(const k of ['logo','sign','photo'])$('f'+k).onchange=async e=>{try{const im=await createImageBitmap(e.target.files[0]),f=Math.min(1,300/Math.max(im.width,im.height)),c=el('canvas');
+c.width=im.width*f;c.height=im.height*f;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pics[k]=c.toDataURL('image/png');docPage();say('Image loaded. Press "Save details" .')}catch(x){say('Could not read the image.')}};
+$('dsave').onclick=async()=>{const d={type:'doctor',photo:pics.photo||doctor.photo||'',logo:pics.logo||doctor.logo||'',sign:pics.sign||doctor.sign||'',info:$('dinfo').value,en:$('den').value,chamber:$('chamber').value,ch2:$('ch2').value,ch3:$('ch3').value};
+try{await store.put('doctor',d);say('Doctor details saved.')}catch(e){say('Not saved. Try again.')}};
+
+let first=true;
+function loaded(items){rx=items.filter(i=>i.type==='rx').sort((a,b)=>b.at-a.at);
+doctor=items.find(i=>i.type==='doctor')||{};chambers();
+drugs=items.filter(i=>i.type==='drug');patients=items.filter(i=>i.type==='patient');reports=items.filter(i=>i.type==='report');setTimeout(()=>extras(items),0);
+seqSaved=(items.find(i=>i.type==='seq')||{}).n||0;
+if(first){first=false;$('dinfo').value=doctor.info||'';$('den').value=doctor.en||'';$('chamber').value=doctor.chamber||'';$('ch2').value=doctor.ch2||'';$('ch3').value=doctor.ch3||'';say(doctor.info?'':'To start, add your details in the "Doctor" tab.');$('save').disabled=$('dsave').disabled=false}
+home();if(!$('find').hidden)list()}
+
+fill({});
+// বাইরের লাইব্রেরি ছাড়াই Supabase-এর সাথে সংযোগ
+function makeClient(url,key){
+const K='rx-session';let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+const keep=v=>{s=v;try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K)}catch(e){}};
+async function call(path,opt={},token){
+try{const r=await fetch(url+path,{...opt,headers:{apikey:key,'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token}),...opt.headers}});
+const t=await r.text(),d=t?JSON.parse(t):null;
+return r.ok?{data:d,error:null}:{data:null,error:{status:r.status,message:d&&(d.msg||d.message||d.error_description)||'HTTP '+r.status}}}
+catch(e){return{data:null,error:{message:'No internet connection'}}}}
+async function auth(type,body){const res=await call('/auth/v1/token?grant_type='+type,{method:'POST',body:JSON.stringify(body)});
+if(res.data)keep({access:res.data.access_token,refresh:res.data.refresh_token,exp:Date.now()+(res.data.expires_in-60)*1000});
+else if(type==='refresh_token'&&res.error.status<500)keep(null);return res}
+async function token(){if(s&&Date.now()>s.exp)await auth('refresh_token',{refresh_token:s.refresh});return s&&s.access}
+return{
+session:async()=>{await token();return s},
+adopt:x=>keep({access:x.access_token,refresh:x.refresh_token,exp:Date.now()+(x.expires_in-60)*1000}),
+recover:email=>call('/auth/v1/recover?redirect_to='+encodeURIComponent(PUBLIC_URL),{method:'POST',body:JSON.stringify({email})}),
+setPassword:async(password,t)=>call('/auth/v1/user',{method:'PUT',body:JSON.stringify({password})},t||await token()),
+site:()=>call('/rest/v1/rpc/get_site',{method:'POST',body:'{}'}),
+shared:t=>call('/rest/v1/rpc/get_shared',{method:'POST',body:JSON.stringify({t})}),
+auth:{signInWithPassword:c=>auth('password',c),
+signOut:async()=>{const t=await token();if(t)await call('/auth/v1/logout',{method:'POST'},t);keep(null)},
+getSession:async()=>({data:{session:await token()}})},
+from:table=>({
+select:col=>({order:o=>({range:async(a,b)=>call(`/rest/v1/${table}?select=${col}&order=${o}&offset=${a}&limit=${b-a+1}`,{},await token())})}),
+remove:async id=>call('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),{method:'DELETE'},await token()),
+upsert:async row=>call('/rest/v1/'+table,{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(row)},await token())})}}
+const chamberText=()=>doctor[$('chno').value]||doctor.chamber||'';
+function chambers(){const sel=$('chno');let want=sel.value;try{want=want||localStorage.getItem('rx-chamber')}catch(e){}
+sel.textContent='';for(const k of ['chamber','ch2','ch3']){if(!doctor[k])continue;const o=el('option',doctor[k].split('\n')[0]);o.value=k;sel.append(o)}
+if(want&&doctor[want])sel.value=want}
+$('chno').onchange=()=>{try{localStorage.setItem('rx-chamber',$('chno').value)}catch(e){}home()};
+// --- অফলাইন: ফোনে কপি রাখা ও পরে পাঠানো
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const keyOf=d=>d.type==='rx'?'rx'+d.at:d.id||d.type;
+const pending=()=>Object.keys(read('rx-queue',{})).length;
+let syncing=false;
+async function sync(sb){window.SB=sb;if(syncing)return;syncing=true;
+try{for(const[id,data]of Object.entries(read('rx-queue',{}))){const{error}=await sb.from('records').upsert({id,data});
+if(error){if(!error.status||error.status===401||error.status===403||error.status>=500)break;continue}
+const q=read('rx-queue',{});if(JSON.stringify(q[id])===JSON.stringify(data))delete q[id];localStorage.setItem('rx-queue',JSON.stringify(q))}}
+finally{syncing=false}}
+const writeQueue=q=>{const v=JSON.stringify(q);try{localStorage.setItem('rx-queue',v)}catch(e){localStorage.removeItem('rx-cache');localStorage.setItem('rx-queue',v)}};
+async function start(sb){
+await sync(sb);
+let all=[],offline=false;
+for(let from=0;;from+=1000){const{data,error}=await sb.from('records').select('data').order('id').range(from,from+999);
+if(error){if(error.status)return say('Data did not load: '+error.message);offline=true;break}
+all.push(...data.map(x=>x.data));if(data.length<1000)break}
+if(offline){all=read('rx-cache',null);if(!all)return say('No internet, and there is no saved copy on this device.')}
+const items=new Map(all.map(d=>[keyOf(d),d]));
+for(const[id,d]of Object.entries(read('rx-queue',{})))items.set(id,d);
+const refresh=()=>{try{localStorage.setItem('rx-cache',JSON.stringify([...items.values()].map(d=>d.type==='report'?{...d,img:undefined}:d)))}catch(e){}loaded([...items.values()])};
+store={all:()=>[...items.values()],
+del:async id=>{if(pending())await sync(sb);if(pending())throw Error('offline');const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);refresh()},
+put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error&&error.status)throw error;
+const q=read('rx-queue',{});if(error)q[id]=v;else delete q[id];writeQueue(q);
+items.set(id,v);refresh();if(error)setTimeout(()=>say('Saved on this device while offline. Waiting: '+pending()),0)}};
+window.addEventListener?.('online',async()=>{await sync(sb);say(pending()?'Some records have not been sent yet.':'All records are saved to the server.')});
+$('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');refresh();
+if(offline||pending())say((offline?'Offline mode. ':'')+'Waiting to sync: '+pending())}
+let prefs={psize:'A4',padsize:'A4',ptop:45,pbot:25,dark:false,big:false};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('rx-prefs')))}catch(e){}
+const pageStyle=el('style');document.head.append(pageStyle);
+function applyPrefs(){const pad=prefs.psize==='pad',size=pad?prefs.padsize:prefs.psize;
+document.documentElement.toggleAttribute('data-dark',prefs.dark);document.body.classList.toggle('big',prefs.big);
+const P=$('paper');P.classList.toggle('pad',pad);P.classList.toggle('a5',size==='A5');P.style.setProperty('--pt',(+prefs.ptop||0)+'mm');P.style.setProperty('--pb',(+prefs.pbot||0)+'mm');
+pageStyle.textContent='@page{size:'+(size==='A5'?'A5':'A4')+';margin:8mm}';
+for(const k of ['ptop','pbot','padsize'])$(k).parentElement.hidden=!pad}
+for(const k of Object.keys(prefs)){const e=$(k),c=e.type==='checkbox';e[c?'checked':'value']=prefs[k];
+e.onchange=()=>{prefs[k]=c?e.checked:e.value;try{localStorage.setItem('rx-prefs',JSON.stringify(prefs))}catch(x){}applyPrefs()}}
+applyPrefs();
+$('msg').onclick=()=>say('');
+if(location.hash==='#site'){
+$('app').hidden=false;document.querySelectorAll('nav,#out,#sform').forEach(e=>e.remove());
+for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='site';
+$('title').textContent='Chamber';$('sub').textContent='';say('Loading…');
+makeClient(SUPABASE_URL,SUPABASE_KEY).site().then(({data,error})=>{if(error)return say('Could not load. Try again shortly.');if(!data)return say('The website is currently off.');sitePage(data);say('')})}
+else if(location.hash.startsWith('#c=')){
+$('app').hidden=false;document.querySelectorAll('nav,#out').forEach(e=>e.remove());
+for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='view';}
+else if(location.hash.startsWith('#v=')){
+$('app').hidden=false;document.querySelectorAll('nav,#out,#back,#again,#del,#fix').forEach(e=>e.remove());
+for(const s of ['home','write','find','doc','view','lib','scan','line','prof','tpl','card','site'])$(s).hidden=s!=='view';
+$('title').textContent='Prescription';$('sub').textContent='View only';say('Loading…');
+makeClient(SUPABASE_URL,SUPABASE_KEY).shared(location.hash.slice(3)).then(({data,error})=>{
+if(error)return say('Could not load. Try again shortly.');
+if(!data){$('view').hidden=true;return say('The prescription was not found or has been deleted.')}
+render(data);say('')})}
+else{const sb=makeClient(SUPABASE_URL,SUPABASE_KEY);
+const badPw=(a,b)=>a.length<8?'Password must be at least 8 characters.':a!==b?'The two passwords do not match.':'';
+const hash=new URLSearchParams(location.hash.slice(1)),recovery=hash.get('type')==='recovery'?hash.get('access_token'):null;
+if(hash.size)history.replaceState(null,'',location.pathname);
+// Passkey-র জন্য Supabase-এর অফিসিয়াল লাইব্রেরি
+let libLoad=null,pkc=null;
+const passkeyClient=()=>libLoad||(libLoad=new Promise((ok,no)=>{const j=el('script');j.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js';
+j.onload=()=>ok(pkc=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{experimental:{passkey:true},persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}));
+j.onerror=()=>{libLoad=null;no(Error('Library did not load. Check the internet.'))};document.head.append(j)}));
+passkeyClient().catch(()=>{});
+const pkFail=e=>say(e.code==='passkey_disabled'?'Passkey is not enabled in Supabase.':e.code==='webauthn_credential_exists'?'This device is already added.':e.name==='NotAllowedError'?'Cancelled.':'Failed: '+e.message);
+async function signedClient(){const c=await passkeyClient(),x=await sb.session();if(!x)throw Error('Log in with your password again.');
+const{error}=await c.auth.setSession({access_token:x.access,refresh_token:x.refresh});if(error)throw error;return c}
+async function pkList(){const box=$('pklist');try{const c=await signedClient(),{data,error}=await c.auth.passkey.list();if(error)throw error;box.textContent='';
+for(const k of data){const d=el('div',null,'row'),b=el('button','Remove');b.onclick=async()=>{if(!confirm('Remove this passkey?'))return;const r=await c.auth.passkey.delete({passkeyId:k.id});if(r.error)return pkFail(r.error);pkList()};
+d.append(el('span',(k.friendly_name||'Passkey')+' • '+new Date(k.created_at).toLocaleDateString('en-GB')),b);box.append(d)}
+if(!data.length)box.textContent='No devices added yet.'}catch(e){box.textContent='Could not show the list.'}}
+document.querySelectorAll('[data-d="3"]').forEach(b=>b.addEventListener('click',pkList));
+$('pkadd').onclick=async()=>{try{const c=await signedClient(),{error}=await c.auth.registerPasskey();if(error)throw error;say('Device added.');pkList()}catch(e){pkFail(e)}};
+$('pklogin').onclick=async()=>{try{const c=await passkeyClient(),{data,error}=await c.auth.signInWithPasskey();if(error)throw error;sb.adopt(data.session);location.reload()}catch(e){pkFail(e)}};
+$('forgot').onclick=async()=>{const email=$('em').value.trim();if(!email)return say('Enter your email first, then press.');say('Sending…');
+const{error}=await sb.recover(email);say(error?'Could not send: '+error.message:'If the account exists, a reset link will be emailed. Check Spam too.')};
+$('rset').onclick=async()=>{const bad=badPw($('r1').value,$('r2').value);if(bad)return say(bad);
+const{error}=await sb.setPassword($('r1').value,recovery);if(error)return say('Could not change: '+error.message);
+await sb.auth.signOut();$('reset').hidden=true;$('login').hidden=false;say('Password changed. Log in with the new one.')};
+$('pchange').onclick=async()=>{const bad=badPw($('p1').value,$('p2').value);if(bad)return say(bad);
+const{data}=await sb.auth.getSession(),email=data.session&&JSON.parse(decodeURIComponent(escape(atob(data.session.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))).email;
+const check=await sb.auth.signInWithPassword({email,password:$('p0').value});if(check.error)return say('Current password is wrong, or there is no connection.');
+const{error}=await sb.setPassword($('p1').value);if(error)return say('Could not change: '+error.message);
+for(const id of ['p0','p1','p2'])$(id).value='';say('Password changed.')};
+$('backup').onclick=()=>{if(!store)return;const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store.all(),null,1)],{type:'application/json'}));
+a.download='prescription-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('Downloading backup.')};
+$('in').onclick=async()=>{say('Logging in…');const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)return say('Login failed: '+error.message);start(sb)};
+$('out').onclick=async()=>{if(pending()){await sync(sb);if(pending())return say('Connect to the internet and send waiting records before logging out.')}
+await sb.auth.signOut();try{localStorage.removeItem('rx-cache');localStorage.removeItem('rx-queue');localStorage.removeItem('rx-draft')}catch(e){}location.reload()};
+if(recovery){$('reset').hidden=false;say('')}
+else sb.auth.getSession().then(({data})=>{if(data.session)start(sb);else{$('login').hidden=false;say(hash.get('error')?'The reset link is expired or wrong. Try again.':'')}})}
+if(location.protocol==='https:')navigator.serviceWorker?.register('/sw.js');
+/* ===== স্পিড ফিক্স ===== */
+(()=>{
+const later=(f,ms=200)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+const idb=(op,v)=>new Promise(ok=>{try{const o=indexedDB.open('rx',1);o.onupgradeneeded=()=>o.result.createObjectStore('c');o.onerror=()=>ok();
+o.onsuccess=()=>{const t=o.result.transaction('c',op==='get'?'readonly':'readwrite'),c=t.objectStore('c'),q=op==='get'?c.get('drugs'):c.put(v,'drugs');
+t.oncomplete=()=>{ok(q.result);o.result.close()};t.onabort=()=>ok()}}catch(e){ok()}});
+let ready=false;
+
+// ১) আগে রোগী ও প্রেসক্রিপশন, ওষুধ পরে পেছনে
+start=async function(sb){
+await sync(sb);
+let all=[],offline=false;
+for(let from=0;;from+=1000){const{data,error}=await sb.from('records').select('data&id=not.like.drug*').order('id').range(from,from+999);
+if(error){if(error.status)return say('Data did not load: '+error.message);offline=true;break}
+all.push(...data.map(x=>x.data));if(data.length<1000)break}
+if(offline){all=read('rx-cache',null);if(!all)return say('No internet, and there is no saved copy on this device.')}
+const items=new Map(all.map(d=>[keyOf(d),d]));
+for(const[id,d]of Object.entries(read('rx-queue',{})))items.set(id,d);
+const refresh=()=>{try{localStorage.setItem('rx-cache',JSON.stringify([...items.values()].filter(d=>d.type!=='drug').map(d=>d.type==='report'?{...d,img:undefined}:d)))}catch(e){}loaded([...items.values()])};
+const keepDrugs=()=>{if(ready)idb('put',{list:drugs})};
+store={all:()=>[...items.values()],
+del:async id=>{if(pending())await sync(sb);if(pending())throw Error('offline');const{error}=await sb.from('records').remove(id);if(error)throw error;items.delete(id);refresh();if(id.startsWith('drug'))keepDrugs()},
+put:async(id,v)=>{const{error}=await sb.from('records').upsert({id,data:v});if(error&&error.status)throw error;
+const q=read('rx-queue',{});if(error)q[id]=v;else delete q[id];writeQueue(q);
+items.set(id,v);refresh();if(v.type==='drug')keepDrugs();if(error)setTimeout(()=>say('Saved on this device while offline. Waiting: '+pending()),0)}};
+window.addEventListener('online',async()=>{await sync(sb);say(pending()?'Some records have not been sent yet.':'All records are saved to the server.')});
+$('login').hidden=true;$('app').hidden=false;document.body.classList.add('in');tab('home');refresh();
+if(offline||pending())say((offline?'Offline mode. ':'')+'Waiting to sync: '+pending());
+const addDrugs=list=>{const q=read('rx-queue',{});for(const k of[...items.keys()])if(k.startsWith('drug')&&!q[k])items.delete(k);
+for(const d of list)if(!q[d.id])items.set(d.id,d);drugs=[...items.values()].filter(d=>d.type==='drug');ready=true;if(!$('lib').hidden)medList()};
+const saved=await idb('get');if(saved)addDrugs(saved.list);
+if(offline||saved&&Date.now()-read('rx-drugs-at',0)<432e5)return;
+const list=[];for(let from=0,done=false;!done;from+=5000){
+const pages=await Promise.all([0,1,2,3,4].map(n=>sb.from('records').select('data&id=like.drug*').order('id').range(from+n*1000,from+n*1000+999)));
+for(const{data,error}of pages){if(error)return say('The medicine list did not load fully.');list.push(...data.map(x=>x.data));if(data.length<1000)done=true}}
+addDrugs(list);await idb('put',{list});localStorage.setItem('rx-drugs-at',Date.now())};
+
+// ২) ৩১ হাজার অপশনের datalist বন্ধ
+const baseHome=home;home=function(){const d=drugs;drugs=[];try{baseHome()}finally{drugs=d}};
+
+// ৩) দ্রুত ওষুধ খোঁজা
+let cache,cd,cr;
+const low=s=>norm(s).replace(/\b(tab|cap|syp|inj|susp|drop)\b\.?/g,'').trim();
+function index(){if(cache&&cd===drugs&&cr===rx)return cache;cd=drugs;cr=rx;const m=new Map();
+for(const r of rx)for(const x of r.meds){const o=m.get(x.n)||{x,used:0};if(!r.replaced)o.used++;m.set(x.n,o)}
+for(const x of drugs)m.set(x.n,{x,used:(m.get(x.n)||{}).used||0});
+return cache=[...m.values()].map(o=>({...o,n:low(o.x.n),g:low(o.x.g)})).sort((a,b)=>b.used-a.used)}
+function search(q,mode,max){q=low(q);const top=[],rest=[];let count=0;
+for(const o of index()){const f=mode==='g'?[o.g]:mode==='n'?[o.n]:[o.n,o.g];if(q&&!f.some(t=>t.includes(q)))continue;count++;
+const first=!q||f.some(t=>t.startsWith(q)),a=first?top:rest;if(a.length<max)a.push(o)}
+return{hit:[...top,...rest].slice(0,max),count}}
+const addToRx=x=>{document.querySelectorAll('#write .med').forEach(e=>{if(!e.querySelector('input').value)e.remove()});addMed(x);tab('write');say(x.n+' added. Check the dose.')};
+
+document.addEventListener('DOMContentLoaded',()=>{
+medList=function(){const box=$('mlist'),on=document.querySelector('#lib .ptabs .main'),t=on?on.textContent:'';
+const{hit,count}=search($('mq').value,t==='Brand'?'n':t==='Generic'?'g':'a',40);box.textContent='';$('mcount').textContent=count;
+for(const{x,used}of hit){const c=el('div',null,'card tile');c.append(el('b',x.n),el('div',x.g||'No generic entered','meta'));
+if(x.c)c.append(el('div','🏭 '+x.c,'meta'));const info=[x.d,x.t,x.i].filter(Boolean).join(' | ');if(info)c.append(el('div',info));c.append(el('div','Used: '+used+' times','meta'));
+const act=el('div',null,'acts'),form=el('div'),inp={};form.hidden=true;
+act.append(btn('＋ Add to prescription',()=>addToRx(x),'main'),btn('✎ Edit',()=>{if(!form.hasChildNodes()){
+for(const[k,l]of[['n','Brand name and strength'],['g','Generic'],['d','Dose'],['t','Duration'],['i','Instruction'],['c','Company']]){const lb=el('label',l),i=el('input');i.value=x[k]||'';inp[k]=i;lb.append(i);form.append(lb)}
+form.append(btn('Save',async()=>{const id=x.id||'drug'+Date.now(),y={type:'drug',id};for(const k in inp)y[k]=inp[k].value.trim();if(!y.n)return say('Enter the medicine name.');
+try{await store.put(id,y);medList();say('Saved.')}catch(e){say('Not saved.')}},'main'))}form.hidden=!form.hidden}));
+if(x.id)act.append(btn('Delete',async()=>{if(confirm(x.n+' : delete?'))try{await store.del(x.id);medList()}catch(e){say('Could not delete.')}}));
+c.append(act,form);box.append(c)}
+if(!hit.length)box.append(el('p',ready?'Nothing found.':'Loading medicine list…'))};
+$('mq').oninput=later(()=>medList());
+
+// CSV/মোছার পর পরের বার তালিকা নতুন করে আনবে
+document.addEventListener('change',e=>{if(e.target.type!=='file'||!e.target.closest('#lib'))return;
+if(!ready){e.stopPropagation();e.target.value='';return say('Medicine list is loading, try again shortly.')}localStorage.removeItem('rx-drugs-at')},true);
+$('lib').addEventListener('click',e=>{if(e.target.textContent.startsWith('Delete bad ('))localStorage.removeItem('rx-drugs-at')},true);
+});
+})();
+
+</script>
+<script>
+// Smart Medicine Search, Lifetime Timeline, Medical ID Card
+(()=>{
+const css=el('style',`
+.sug{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}.sug button{text-align:left;font-weight:500}.sug small,.mid small{display:block;color:var(--mute)}
+.yr{font-size:1.3rem;font-weight:700;margin:14px 0 6px}
+.mid{max-width:100mm;margin:0 auto 12px;border:2px solid #0f766e;border-radius:12px;background:#fff;color:#10243a;overflow:hidden;font-size:13px}
+.mid header{background:#0f766e;color:#fff;padding:8px 12px;font-weight:700}.mid>div{display:flex;gap:10px;padding:10px 12px}.mid>div>div:first-child{flex:1;overflow-wrap:anywhere}.mid small{color:#52677a}
+.mid .al{background:#fde8e8;color:#8a1c1c;font-weight:700;border-radius:6px;padding:3px 8px}
+@media print{body.only *{visibility:hidden}body.only .po,body.only .po *{visibility:visible}body.only .po{position:absolute;left:0;top:0;width:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}}`);
+document.head.append(css);
+const printOnly=n=>{n.classList.add('po');document.body.classList.add('only');window.onafterprint=()=>{document.body.classList.remove('only');n.classList.remove('po')};print()};
+
+/* ---- ওষুধ খোঁজা ---- */
+const clean=s=>norm(s).replace(/\b(tab|cap|syp|inj|susp|drop)\b\.?/g,'').replace(/\s+/g,' ').trim();
+function near(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function score(q,text){const t=clean(text);if(!t)return 0;if(t===q)return 100;if(t.startsWith(q))return 80;if(t.includes(q))return 60;
+return q.length>3&&t.split(' ').some(w=>near(q,w.slice(0,q.length))<=(q.length>6?2:1))?30:0}
+function allMeds(){const m=new Map();for(const r of rx)for(const x of r.meds){const o=m.get(x.n)||{...x,used:0};if(!r.replaced)o.used++;m.set(x.n,o)}
+for(const x of drugs)m.set(x.n,{...x,used:(m.get(x.n)||{}).used||0});return[...m.values()]}
+function find(q,mode){q=clean(q);return allMeds().map(x=>[x,!q?1:Math.max(mode==='g'?0:score(q,x.n),mode==='n'?0:score(q,x.g))]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]||b[0].used-a[0].used).map(a=>a[0])}
+const addToRx=x=>{document.querySelectorAll('#write .med').forEach(e=>{if(!e.querySelector('input').value)e.remove()});addMed(x);tab('write');say(x.n+' added. Check the dose.')};
+
+let mode='a';
+const bar=el('div',null,'ptabs');
+for(const[k,t]of[['a','All'],['n','Brand'],['g','Generic']]){const b=btn(t,()=>{mode=k;[...bar.children].forEach(c=>c.classList.toggle('main',c===b));medList()},k==='a'?'main':'');bar.append(b)}
+$('mlist').before(bar);
+medList=function(){const box=$('mlist'),all=allMeds(),hit=find($('mq').value,mode);box.textContent='';$('mcount').textContent=hit.length;
+for(const x of hit.slice(0,60)){const c=el('div',null,'card tile');c.append(el('b',x.n),el('div',x.g||'No generic entered','meta'));
+const info=[x.d,x.t,x.i].filter(Boolean).join(' | ');if(info)c.append(el('div',info));c.append(el('div','Used: '+x.used+' times','meta'));
+const alt=x.g?all.filter(o=>o.n!==x.n&&clean(o.g)===clean(x.g)):[];
+if(alt.length){const d=el('details');d.append(el('summary','Other brands of this generic ('+alt.length+')'));alt.forEach(o=>d.append(btn(o.n,()=>addToRx(o),'sc')));c.append(d)}
+const act=el('div',null,'acts');act.append(btn('＋ Add to prescription',()=>addToRx(x),'main'));
+if(x.id)act.append(btn('Delete',async()=>{if(confirm(x.n+' : delete?'))try{await store.del(x.id);medList()}catch(e){say('Could not delete.')}}));c.append(act);box.append(c)}
+if(!hit.length)box.append(el('p','Nothing found. Try another spelling or add a new medicine.'))};
+$('mq').oninput=medList;
+
+// একসাথে অনেক ওষুধ যোগ (CSV)
+const imp=el('label','⬆ Import medicines from CSV (brand,generic,dose,duration,instruction)','pick'),file=el('input');file.type='file';file.accept='.csv,text/csv';file.hidden=true;imp.append(file);$('mlist').before(imp);
+file.onchange=async()=>{try{const have=new Set(drugs.map(x=>clean(x.n)));let k=0;
+for(const line of(await file.files[0].text()).split(/\r?\n/)){const[n,g='',d='',t='',i='']=line.split(',').map(v=>v.trim());if(!n||/^(brand|ব্র্যান্ড)/i.test(n)||have.has(clean(n)))continue;
+const id='drug'+Date.now()+'-'+k;await store.put(id,{type:'drug',id,n,g,d,t,i});have.add(clean(n));k++}medList();say(k+'medicines added.')}catch(e){say('Could not import all medicines.')}file.value=''};
+
+/* ---- টাইমলাইন ও আইডি কার্ড ---- */
+const KINDS=['Long-term illness','Operation','Hospital admission','Vaccine','Other'];
+const events=pid=>store.all().filter(x=>x.type==='event'&&x.pid===pid);
+let kind='All';
+function lifetime(box,pid){const c=el('div',null,'card');c.append(el('h2','Lifetime Medical Timeline'));box.append(c);
+const f=el('details'),g=el('div',null,'g'),field=(t,node)=>{const l=el('label',t);l.append(node);g.append(l);return node};
+const d=field('Date',el('input')),k=field('Type',el('select')),t=field('Details',el('input'));d.type='date';KINDS.forEach(v=>k.append(el('option',v)));
+f.append(el('summary','＋ Add a past event'),g,btn('Add',async()=>{if(!d.value||!t.value.trim())return say('Enter date and details.');const id='ev'+Date.now();
+try{await store.put(id,{type:'event',id,pid,d:d.value,kind:k.value,text:t.value.trim()});profile(pid)}catch(e){say('Not saved.')}},'main'));c.append(f);
+const ev=[...rx.filter(r=>r.pid===pid&&!r.replaced).map(r=>({at:r.at,k:'Prescriptions',text:[r.dx,r.meds.map(m=>m.n).join(', ')].filter(Boolean).join(' — '),open:()=>show(r)})),
+...reports.filter(r=>r.pid===pid).map(r=>({at:r.at,k:'Report',text:r.title})),
+...events(pid).map(e=>({at:new Date(e.d+'T12:00').getTime(),k:e.kind,text:e.text,id:e.id}))].sort((a,b)=>b.at-a.at);
+const chips=el('div');for(const v of['All',...new Set(ev.map(e=>e.k))])chips.append(btn(v,()=>{kind=v;profile(pid)},'sc'+(v===kind?' main':'')));c.append(chips);
+const list=el('div');let year;for(const e of ev.filter(e=>kind==='All'||e.k===kind)){const dt=new Date(e.at);if(dt.getFullYear()!==year){year=dt.getFullYear();list.append(el('div',String(year),'yr'))}
+const row=el('div',null,'tl');row.append(el('span',dt.toLocaleDateString('en-GB')+' | '+e.k,'chip'),el('div',e.text));
+if(e.open)row.append(btn('View',e.open,'sc noprint'));if(e.id)row.append(btn('Delete',async()=>{if(confirm('Delete this event?'))try{await store.del(e.id);profile(pid)}catch(x){say('Could not delete.')}},'sc noprint'));list.append(row)}
+if(!list.children.length)list.textContent='No events.';c.append(list,btn('Print timeline',()=>printOnly(list),'noprint'))}
+
+function idCard(box,pid){const all=rx.filter(r=>r.pid===pid),x=all.find(r=>!r.replaced)||all[0],p=patient(pid);
+const card=el('div',null,'mid'),wrap=el('div'),left=el('div'),right=el('div');card.append(el('header','Medical ID Card'),wrap);wrap.append(left,right);
+const row=(t,v,cls)=>{const d=el('div',null,cls);d.append(el('small',t),el('div',v||'Not recorded'));left.append(d)};
+left.append(el('b',x.name));row('ID',pid);row('Age / Sex',[x.age,x.sex].filter(Boolean).join(' / '));row('Blood group',p.blood);
+row('Allergy',p.allergy,p.allergy?'al':'');row('Long-term illness',events(pid).filter(e=>e.kind===KINDS[0]).map(e=>e.text).join(', '));
+row('Medicines on last prescription ('+x.date+')',x.meds.map(m=>m.n).join(', '));row('Emergency contact',[p.ecName,p.ecPhone].filter(Boolean).join(' | '));
+if(window.qrcode){const q=qrcode(0,'M');q.addData(pid);q.make();right.innerHTML=q.createImgTag(3,4)}
+box.append(card,btn('Print card / PDF',()=>printOnly(card),'main'),el('p','Add blood group, allergy and emergency phone in the Overview tab.','meta'))}
+
+const base=profile;
+profile=function(pid){base(pid);const box=$('prof'),tabs=box.querySelector('.ptabs'),body=box.querySelector('.pbody');if(!tabs||!body)return;
+tabs.children[4].textContent='Lifetime timeline';tabs.append(btn('Medical ID',()=>{ptab=5;profile(pid)}));
+if(ptab<4)return;[...tabs.children].forEach((b,i)=>b.classList.toggle('main',i===ptab));body.textContent='';body.className='pbody';(ptab===4?lifetime:idCard)(body,pid)};
+})();
+</script>
+<script>
+// ওষুধ এডিট, ভুল এন্ট্রি মোছা ও দ্রুত CSV আপলোড
+(()=>{
+const NONE='No generic entered';
+const base=medList;
+medList=function(){base();
+  for(const card of $('mlist').querySelectorAll('.tile')){
+    const name=card.querySelector('b').textContent, gen=card.querySelector('.meta').textContent;
+    const old=drugs.find(x=>x.n===name&&(x.g||NONE)===gen)
+      ||rx.flatMap(r=>r.meds).find(x=>x.n===name)||{n:name};
+    if(old.c)card.querySelector('.meta').after(el('div','🏭 '+old.c,'company'));
+    const form=el('div');form.hidden=true;const inp={};
+    for(const[k,t]of[['n','Brand name and strength'],['g','Generic'],['d','Dose'],['t','Duration'],['i','Instruction'],['c','Company']]){
+      const l=el('label',t),i=el('input');i.value=old[k]||'';inp[k]=i;l.append(i);form.append(l)}
+    form.append(btn('Save',async()=>{
+      const id=old.id||'drug'+Date.now(), x={type:'drug',id};
+      for(const k in inp)x[k]=inp[k].value.trim();
+      if(!x.n)return say('Enter the medicine name.');
+      try{await store.put(id,x);medList();say('Change saved.')}catch(e){say('Not saved.')}
+    },'main'));
+    card.querySelector('.acts').append(btn('✎ Edit',()=>{form.hidden=!form.hidden}));
+    card.append(form)}
+};
+$('mq').oninput=medList;
+
+const api=async(path,opt)=>{
+  const s=await makeClient(SUPABASE_URL,SUPABASE_KEY).session();
+  if(!s)throw Error('Log in again');
+  const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SUPABASE_KEY,
+    Authorization:'Bearer '+s.access,'Content-Type':'application/json',...opt.headers}});
+  if(!r.ok)throw Error('HTTP '+r.status)};
+
+// নামের জায়গায় সংখ্যা বা SL থাকা এন্ট্রি
+const wipe=btn('Delete bad (number/SL) entries',async()=>{
+  const bad=drugs.filter(x=>/^(SL|\d+)$/.test(x.n));
+  if(!bad.length)return say('No bad entries.');
+  if(!confirm(bad.length+'bad entries: delete them?'))return;
+  try{for(let i=0;i<bad.length;i+=200){say('Deleting… '+i+'/'+bad.length);
+    await api('records?id=in.('+bad.slice(i,i+200).map(x=>encodeURIComponent(x.id)).join(',')+')',{method:'DELETE'})}
+    location.reload()}catch(e){say('Could not delete all: '+e.message)}
+});
+$('mlist').before(wipe);
+
+const file=document.querySelector('#lib input[type=file]');
+file.onchange=async()=>{try{
+  const key=(n,g)=>norm(n+'|'+g), have=new Set(drugs.map(x=>key(x.n,x.g||''))), byKey=new Map(drugs.map(x=>[key(x.n,x.g||''),x])), rows=[], stamp=Date.now();
+  for(const line of(await file.files[0].text()).split(/\r?\n/)){
+    const[n,g='',d='',t='',i='',c='']=line.split(',').map(v=>v.trim());
+    if(!n||/^(SL|brand|ব্র্যান্ড)/i.test(n)||/^\d+$/.test(n))continue;
+    if(have.has(key(n,g))){const o=byKey.get(key(n,g));
+      if(o&&c&&!o.c){o.c=c;rows.push({id:o.id,data:{...o}})}continue}
+    have.add(key(n,g));const id='drug'+stamp+'-'+rows.length;
+    rows.push({id,data:{type:'drug',id,n,g,d,t,i,c}})}
+  for(let i=0;i<rows.length;i+=500){say('Uploading… '+i+'/'+rows.length);
+    await api('records',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify(rows.slice(i,i+500))})}
+  alert(rows.length+'medicines added or updated.');location.reload()
+}catch(e){say('Could not import all medicines: '+e.message)}file.value=''};
+})();
+</script>
+<style media="screen">
+#write .card h2:before{display:none}#write .card h2{margin-bottom:12px}
+#write h2 i{font-style:normal;width:26px;height:26px;flex:none;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:.85rem}
+#write .cols>div{min-width:0}
+@media(min-width:900px){#write .cols{grid-template-columns:1fr 1.15fr}}
+#write label{font-size:.82rem}#write input,#write select,#write textarea{font-size:1rem}
+#write .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#write .ngrid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#meds{counter-reset:med}
+#write .med{counter-increment:med;background:var(--card);border-radius:14px;border-left:4px solid var(--acc);box-shadow:none;padding:12px}
+#write .med .g{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#write .med .g>label:first-child{grid-column:1/-1}
+#write .med .g>label:first-child:before{content:counter(med) ". "}
+#write .med .g input{padding:9px 8px}
+#write .med>div:nth-child(2){display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#write .med .sc{margin:0;font-weight:500;padding:5px 11px}#write .med .sc.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#write .med>button:last-child{display:block;margin-left:auto;border:0;background:none;color:#d03b3b;padding:4px}
+#write #add{width:100%;border-style:dashed}
+.sug{grid-column:1/-1;max-height:300px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--acc);border-radius:14px;background:var(--card);padding:4px;gap:0;margin-bottom:4px}
+.sug>p{margin:4px 10px;font-size:.75rem;color:var(--mute)}
+.sug button{flex:none;text-align:left;border:0;border-radius:10px;background:none;color:var(--ink);padding:8px 10px}
+.sug button.sel,.sug button:hover{background:var(--soft)}
+.sug button span{display:block;font-weight:700}.sug button small{display:block;color:var(--mute);font-weight:500}
+.rxbar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;justify-content:flex-end;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 8px 28px #0003}
+.rxbar .main{flex:1;max-width:340px}
+@media(max-width:520px){.rxbar button{padding:10px 9px;font-size:.85rem}}
+body:has(.sug) .rxbar{position:static}
+body:has(#write:not([hidden])) #msg:not(:empty){bottom:90px}
+</style>
+<script>
+// প্রেসক্রিপশন পেইজ: লাইব্রেরি থেকে সরাসরি ওষুধের সাজেশন
+(()=>{
+const low=s=>norm(s).replace(/\b(tab|cap|syp|inj|susp|drop)\b\.?/g,'').replace(/\s+/g,' ').trim();
+let cache,cd,cr;
+function index(){
+  if(cache&&cd===drugs&&cr===rx)return cache;cd=drugs;cr=rx;
+  const hist=new Map();
+  for(const r of rx){if(r.replaced)continue;for(const x of r.meds){const h=hist.get(x.n)||{last:x,used:0};h.used++;hist.set(x.n,h)}}
+  const list=drugs.map(x=>({x,h:hist.get(x.n)})),inLib=new Set(drugs.map(x=>x.n));
+  for(const[n,h]of hist)if(!inLib.has(n))list.push({x:h.last,h});
+  return cache=list.map(o=>({x:o.x,last:o.h&&o.h.last,used:o.h?o.h.used:0,n:low(o.x.n),g:low(o.x.g)})).sort((a,b)=>b.used-a.used);
+}
+function find(text){
+  const q=low(text),top=[],rest=[];
+  for(const o of index()){
+    if(o.n.startsWith(q)||o.g.startsWith(q))top.push(o);
+    else if(rest.length<12&&(o.n.includes(q)||o.g.includes(q)))rest.push(o);
+    if(top.length>=12)break;
+  }
+  return[...top,...rest].slice(0,12);
+}
+let box,input,sel=-1,timer;
+const close=()=>{if(box)box.remove();box=null;sel=-1};
+function choose(o){
+  const med=input.closest('.med');input.value=o.x.n;
+  for(const k of ['s','d','t','i']){const e=med.querySelector('[data-k="'+k+'"]');if(!e.value)e.value=(o.last&&o.last[k])||o.x[k]||''}
+  close();mark(med);say('Previous dose filled in, if any. Check before issuing.');
+}
+function show(i){
+  input=i;close();if(low(i.value).length<2)return;
+  const hit=find(i.value);if(!hit.length)return;
+  box=el('div',null,'sug');box.append(el('p',hit.length+'matches'));
+  for(const o of hit){
+    const b=el('button');b.type='button';
+    b.append(el('span',o.x.n),el('small',[o.x.g,o.x.c,o.used&&'Prescribed '+o.used+' times'].filter(Boolean).join(' • ')));
+    b.onpointerdown=e=>e.preventDefault();b.onclick=()=>choose(o);box.append(b);
+  }
+  i.closest('label').after(box);
+}
+// যে মাত্রার বোতাম বাছা আছে সেটি রঙিন দেখায়
+function mark(med){
+  const have=[...med.querySelectorAll('input')].map(e=>e.value);
+  med.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',have.includes(b.textContent)));
+}
+const meds=$('meds'),isName=e=>e.target.matches('input[data-k="n"]');
+meds.addEventListener('input',e=>{const med=e.target.closest('.med');if(med)mark(med);if(!isName(e))return;clearTimeout(timer);timer=setTimeout(()=>show(e.target),150)});
+meds.addEventListener('click',e=>{if(e.target.classList.contains('sc'))mark(e.target.closest('.med'))});
+meds.addEventListener('focusout',e=>{if(isName(e))setTimeout(()=>{if(document.activeElement!==input&&!(box&&box.contains(document.activeElement)))close()},200)});
+meds.addEventListener('keydown',e=>{
+  if(!box||!isName(e))return;const items=box.querySelectorAll('button');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+    items.forEach((b,i)=>b.classList.toggle('sel',i===sel));items[sel].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&sel>=0){e.preventDefault();items[sel].click()}
+  else if(e.key==='Escape')close();
+});
+})();
+</script>
+<script>
+// লক্ষণ ট্র্যাকার, হিস্ট্রি স্থানান্তর, লগইন হিস্ট্রি, সতর্কতা ও সেশন
+(()=>{
+const make=(t,text,cls)=>el(t,text,cls);
+
+/* ---- রোগী প্রোফাইল: দুটি নতুন ট্যাব ---- */
+const symsOf=pid=>store.all().filter(x=>x.type==='sym'&&x.pid===pid).sort((a,b)=>b.at-a.at);
+function symptoms(body,pid){
+  const c=make('div',null,'card'),g=make('div',null,'g'),inp={};c.append(make('h2','Symptom tracker'));
+  for(const[k,t,type]of[['name','Symptom (cough, breathlessness…)','text'],['score','Severity 0–10','number'],['note','Note','text']]){
+    const l=make('label',t),i=make('input');i.type=type;inp[k]=i;l.append(i);g.append(l)}
+  c.append(g,btn('Add',async()=>{
+    const name=inp.name.value.trim(),raw=norm(inp.score.value),score=Number(raw);
+    if(!name||raw===''||!(score>=0&&score<=10))return say('Enter symptom and severity 0–10.');
+    const id='sym'+Date.now();
+    try{await store.put(id,{type:'sym',id,pid,at:Date.now(),date:new Date().toLocaleDateString('en-GB'),name,score,note:inp.note.value.trim()});profile(pid)}
+    catch(e){say('Not saved.')}},'main'));
+  body.append(c);
+  const all=symsOf(pid);
+  for(const name of new Set(all.map(y=>y.name))){
+    const mine=all.filter(y=>y.name===name),box=make('div',null,'card'),bars=make('div',null,'bars');box.append(make('h2',name));
+    for(const y of mine.slice(0,10).reverse()){const d=make('div'),i=make('i');i.style.height=y.score*9+'px';d.append(make('b',String(y.score)),i,make('span',y.date.slice(0,5)));bars.append(d)}
+    box.append(bars);
+    for(const y of mine){const row=make('div',null,'row');row.append(make('span',y.date+' • '+y.score+'/10 '+(y.note||'')),btn('Delete',async()=>{
+      if(confirm('Delete?'))try{await store.del(y.id);profile(pid)}catch(e){say('Could not delete.')}}));box.append(row)}
+    body.append(box)}
+}
+function transfer(body,pid){
+  const all=rx.filter(r=>r.pid===pid),live=all.filter(r=>!r.replaced),x=live[0]||all[0],p=patient(pid),sy=symsOf(pid);
+  const events=store.all().filter(e=>e.type==='event'&&e.pid===pid);
+  const sheet=make('div',null,'card');
+  const line=(t,cls)=>sheet.append(make('div',t,cls));
+  sheet.append(make('h2','Medical History Summary'));
+  line([x.name,'ID '+pid,x.age&&'Age '+x.age,x.sex,p.blood&&'Blood '+p.blood].filter(Boolean).join(' • '));
+  line('Allergy: '+(p.allergy||'not recorded'));
+  line(doctor.en||doctor.info||'','pre');
+  for(const e of events)line(e.d+' • '+e.kind+': '+e.text,'tl');
+  for(const r of live)line([r.date,r.cc&&'Complaint: '+r.cc,r.hx&&'History: '+r.hx,r.ih&&'I/H: '+r.ih,r.oe&&'Exam: '+r.oe,r.dx&&'Diagnosis: '+r.dx,r.ix&&'Investigation: '+r.ix,
+    'Rx: '+r.meds.map(m=>[m.n,m.d,m.t].filter(Boolean).join(' ')).join('; ')].filter(Boolean).join('\n'),'tl pre');
+  for(const y of sy)line(y.date+' • Symptom: '+y.name+' '+y.score+'/10 '+(y.note||''),'tl');
+  const act=make('div',null,'card');
+  act.append(make('h2','Medical history transfer'),make('p','Get the patient’s consent before giving this to another doctor.'),
+    btn('Print summary / PDF',()=>{sheet.classList.add('po');document.body.classList.add('only');
+      window.onafterprint=()=>{document.body.classList.remove('only');sheet.classList.remove('po')};print()},'main'),
+    btn('Download file',()=>{if(!confirm('Has the patient consented?'))return;
+      const data={patient:p,prescriptions:live.map(({token,doctor,chamber,fee,...r})=>r),symptoms:sy,events,reports:reports.filter(r=>r.pid===pid)};
+      const a=make('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+      a.download='history-'+pid+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}));
+  body.append(act,sheet);
+}
+const base=profile;
+profile=function(pid){
+  base(pid);
+  const tabs=$('prof').querySelector('.ptabs'),body=$('prof').querySelector('.pbody');if(!tabs||!body)return;
+  const first=tabs.children.length;
+  tabs.append(btn('Symptoms',()=>{ptab=first;profile(pid)}),btn('History transfer',()=>{ptab=first+1;profile(pid)}));
+  if(ptab<first)return;
+  [...tabs.children].forEach((b,i)=>b.classList.toggle('main',i===ptab));
+  body.textContent='';body.className='pbody';(ptab===first?symptoms:transfer)(body,pid);
+};
+
+/* ---- লগইন নিরাপত্তা ---- */
+const token=()=>{try{return JSON.parse(localStorage.getItem('rx-session')).access}catch(e){return''}};
+async function api(path,body){
+  try{const r=await fetch(SUPABASE_URL+path,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+    const t=await r.text();return{ok:r.ok,data:t?JSON.parse(t):null}}catch(e){return{ok:false}}}
+const device=u=>{u=u||'';const os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone/iPad':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Unknown device';
+  const br=/Edg/.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/Firefox/.test(u)?'Firefox':/Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';return os+(br?' • '+br:'')};
+const info=l=>device(l.ua)+' • IP '+(l.ip||'—')+' • '+new Date(l.at).toLocaleString('en-GB');
+
+const panel=$('pkadd')&&$('pkadd').closest('.dp');
+const sess=make('div'),hist=make('div'),warn=make('div',null,'card note red');warn.hidden=true;
+if(panel){
+  const a=make('div',null,'card'),b=make('div',null,'card');
+  a.append(make('h2','Active sessions'),sess,btn('Log out all other devices',async()=>{
+    if(!confirm('Log out all other devices?'))return;
+    const r=await api('/auth/v1/logout?scope=others');say(r.ok?'Other sessions were closed.':'Failed.');security()}));
+  b.append(make('h2','Login history'),hist);panel.append(a,b);
+}
+$('home').prepend(warn);
+const revoke=async l=>{const r=await api('/rest/v1/rpc/revoke_session',{sid:l.id});if(r.ok)await api('/rest/v1/rpc/ack_login',{sid:l.id});
+  say(r.ok?'Session closed. That device will be logged out within 1 hour.':'Not closed.');security()};
+async function security(){
+  const{ok,data}=await api('/rest/v1/rpc/security_overview');if(!ok||!Array.isArray(data))return;
+  sess.textContent='';hist.textContent='';warn.textContent='';
+  for(const l of data){
+    const text=info(l)+(l.current?' • This device':'');
+    const h=make('div',null,'row');h.append(make('span',text));hist.append(h);
+    if(l.active){const row=make('div',null,'row');row.append(make('span',text));
+      if(!l.current)row.append(btn('Stop',()=>confirm('Close this session?')&&revoke(l)));sess.append(row)}}
+  const bad=data.filter(l=>l.new_device&&!l.ack&&!l.current).slice(0,3);warn.hidden=!bad.length;
+  for(const l of bad){const d=make('div');d.append(make('b','⚠ Login from a new device'),make('div',info(l)),
+    btn('It was me',async()=>{await api('/rest/v1/rpc/ack_login',{sid:l.id});security()}),
+    btn('Not me, close it',async()=>{await revoke(l);say('Change your password now.')},'main'));warn.append(d)}
+}
+// লগইন সম্পন্ন হলে একবার চালান
+const wait=setInterval(()=>{if(document.body.classList.contains('in')){clearInterval(wait);security()}},800);
+document.querySelectorAll('[data-d="3"]').forEach(b=>b.addEventListener('click',security));
+// লগআউট করলে শুধু এই ডিভাইস থেকে বের হবে
+const oldOut=$('out')&&$('out').onclick;
+if(oldOut)$('out').onclick=async()=>{
+  if(pending())return oldOut();
+  await api('/auth/v1/logout?scope=local');
+  for(const k of ['rx-session','rx-cache','rx-queue','rx-draft'])localStorage.removeItem(k);
+  location.reload()};
+})();
+</script>
+<style media="screen">
+.moresheet{position:fixed;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:12;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;box-shadow:0 20px 50px #0006}
+.moresheet button{font-size:.85rem;padding:14px 4px;border:0;background:var(--soft)}
+nav .more{display:none}
+@media(max-width:899px){
+body.in main{padding-left:12px;padding-bottom:110px}
+nav{top:auto;right:0;width:auto;flex-direction:row;justify-content:space-around;align-items:center;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;overflow:visible}
+nav>i,nav button:not([data-t="home"],[data-t="find"],[data-t="write"],[data-t="scan"],.more){display:none}
+nav button,nav .more{display:block;width:auto;flex:1;background:none;font-size:.7rem}
+nav button small{font-size:.68rem}
+nav [data-t="home"]{order:1}nav [data-t="find"]{order:2}nav [data-t="write"]{order:3;background:var(--grad);border-radius:18px;margin-top:-22px;padding:10px 0;color:#fff;box-shadow:0 10px 22px -6px #3457e8}nav [data-t="scan"]{order:4}nav .more{order:5}
+.rxbar{bottom:calc(76px + env(safe-area-inset-bottom))}#msg:not(:empty){bottom:96px!important}
+}
+.cover{border-radius:26px;padding:22px;margin-bottom:12px;background:var(--grad);color:#fff;box-shadow:0 22px 44px -22px #3457e8}
+.cover h2{font-size:1.4rem;margin:0}.cover button{margin:10px 6px 0 0;border:0;background:#ffffff2b;color:#fff}
+.meter{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--grad)}
+.week{display:grid;gap:6px}.week label{display:flex;align-items:center;gap:10px;margin:0}.week span{width:74px;flex:none}.week input{margin:0}.week .now span{color:var(--acc);font-weight:700}
+.found{text-align:left;border:2px solid var(--acc)}
+</style>
+<script>
+// সহজ মেনু, ডাক্তার ড্যাশবোর্ড ও উন্নত স্ক্যানার
+(()=>{
+/* ---- ফোনে নিচের মেনু ---- */
+const nav=document.querySelector('nav');
+if(nav){
+  let sheet=null;const close=()=>{if(sheet)sheet.remove();sheet=null};
+  const more=btn('☰ More',()=>{if(sheet)return close();sheet=el('div',null,'moresheet noprint');
+    for(const[t,n]of[['lib','💊 Medicine'],['line','🕒 Timeline'],['doc','👨‍⚕️ Doctor'],['tpl','📋 Templates'],['card','🪪 Card'],['site','🌐 Website']])sheet.append(btn(n,()=>tab(t)));
+    document.body.append(sheet)},'more');
+  nav.append(more);
+  const baseTab=tab;tab=function(t){close();baseTab(t)};
+}
+
+/* ---- ডাক্তার ড্যাশবোর্ড ---- */
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const wrap=el('div');$('doc').prepend(wrap);
+function panel(){
+  if(!store)return;wrap.textContent='';
+  const now=new Date(),h=now.getHours(),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const card=(t,cls)=>{const c=el('div',null,cls||'card');if(t)c.append(el('h2',t));wrap.append(c);return c};
+  const top=card(null,'cover');
+  top.append(el('div',h<12?'Good morning':h<17?'Good afternoon':'Good evening'),el('h2',(doctor.info||'Doctor').split('\n')[0]),
+    btn('✚ New prescription',()=>tab('write')),btn('▦ Scan',()=>tab('scan')),btn('🪪 Visiting card',()=>tab('card')),btn('🌐 Website',()=>tab('site')));
+  const need=[['Bangla identity',doctor.info],['English identity',doctor.en],['Chamber',doctor.chamber],['Photo',doctor.photo],['Logo',doctor.logo],['Signature',doctor.sign]];
+  const miss=need.filter(n=>!n[1]).map(n=>n[0]),pct=Math.round((need.length-miss.length)/need.length*100);
+  if(miss.length){const c=card('Profile '+pct+'% complete'),m=el('div',null,'meter'),i=el('i');i.style.width=pct+'%';m.append(i);c.append(m,el('small','Missing: '+miss.join(', ')))}
+  const due=rx.filter(r=>!r.replaced&&r.fdate===iso),d=card('Today’s follow-ups ('+due.length+')');
+  for(const r of due){const row=el('div',null,'row');row.append(el('span',r.name+' • '+(r.phone||r.pid)),btn('Profile',()=>profile(r.pid)));d.append(row)}
+  if(!due.length)d.append(el('div','No follow-ups today.'));
+  const saved=(store.all().find(x=>x.type==='sched')||{}).days||[],s=card('Weekly schedule'),list=el('div',null,'week'),inp=[];
+  DAYS.forEach((day,i)=>{const l=el('label',null,i===now.getDay()?'now':''),f=el('input');f.value=saved[i]||'';f.placeholder='e.g. 4–6 PM / Closed';inp.push(f);l.append(el('span',day),f);list.append(l)});
+  s.append(list,btn('Save schedule',async()=>{try{await store.put('sched',{type:'sched',id:'sched',days:inp.map(f=>f.value.trim())});say('Schedule saved.')}catch(e){say('Not saved.')}},'main'));
+}
+const baseDoc=docPage;docPage=function(){baseDoc();if(!wrap.contains(document.activeElement))panel()};
+
+/* ---- স্ক্যানার ---- */
+const video=$('cam');if(!video||!$('startcam'))return;
+let facing='environment',torch=false,run=0,lib=null;
+const result=el('div');$('scan').querySelector('.pbar').after(result);
+const baseStop=stopCam;stopCam=function(){run++;torch=false;baseStop()};
+function found(text){
+{const c=String(text).split('#c=')[1];if(c){const p=patients.find(p=>p.card&&p.card.id===c.split('.')[0]);if(p)return profile(p.pid);return say('This card does not belong to your patients.')}}
+
+  const token=String(text).split('#v=')[1];
+  const r=token?rx.find(x=>x.token===token):rx.find(x=>norm(x.pid)===norm(text)&&!x.replaced);
+  result.textContent='';
+  if(!r)return say('No record found for this QR.');
+  navigator.vibrate?.(120);
+  const c=el('div',null,'card found'),p=patient(r.pid);
+  c.append(el('h2','✓ '+r.name),el('div',[r.pid,r.age&&'Age '+r.age,'Last '+r.date].filter(Boolean).join(' • ')));
+  if(p.allergy)c.append(el('div','⚠ Allergy: '+p.allergy,'chip warn'));
+  const a=el('div',null,'acts');a.append(btn('Profile',()=>profile(r.pid),'main'),btn('View prescription',()=>show(r)),btn('Scan again',()=>{result.textContent='';start()}));
+  c.append(a);result.append(c);c.scrollIntoView?.({block:'nearest'});
+}
+const jsqr=()=>lib||(lib=new Promise((ok,no)=>{if(window.jsQR)return ok();const s=el('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.append(s)}));
+// ব্রাউজারে BarcodeDetector না থাকলে jsQR দিয়ে পড়ে
+async function reader(){
+  if(window.BarcodeDetector){const d=new BarcodeDetector({formats:['qr_code']});return async src=>((await d.detect(src))[0]||{}).rawValue}
+  await jsqr();const c=el('canvas'),g=c.getContext('2d',{willReadFrequently:true});
+  return async src=>{const w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(!w)return;const f=Math.min(1,900/Math.max(w,h));c.width=w*f;c.height=h*f;g.drawImage(src,0,0,c.width,c.height);
+    const q=window.jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);return q&&q.data};
+}
+async function start(){
+  stopCam();const mine=run;result.textContent='';
+  try{
+    const read=await reader(),s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
+    if(mine!==run)return s.getTracks().forEach(t=>t.stop());
+    stream=s;video.srcObject=s;video.hidden=false;await video.play();
+    const loop=async()=>{if(mine!==run)return;const v=await read(video).catch(()=>null);if(mine!==run)return;if(v){stopCam();return found(v)}setTimeout(loop,250)};loop();
+  }catch(e){say('Camera did not start. Check permission and internet, or scan from a photo.')}
+}
+$('startcam').onclick=start;$('stopcam').onclick=()=>stopCam();
+const tools=el('p');
+tools.append(btn('🔦 Torch',async()=>{const t=stream&&stream.getVideoTracks()[0];if(!t)return say('Start the scanner first.');
+  try{await t.applyConstraints({advanced:[{torch:!torch}]});torch=!torch}catch(e){say('This camera cannot use the torch.')}}),
+  btn('🔄 Switch camera',()=>{facing=facing==='environment'?'user':'environment';start()}),
+  picker('🖼 Scan from photo',async f=>{stopCam();try{const read=await reader(),v=await read(await createImageBitmap(f));v?found(v):say('No QR found in the image.')}catch(e){say('Could not read the image.')}}));
+$('stopcam').parentElement.after(tools);
+})();
+</script>
+<style>
+#paper{font-size:13.5px;border-top:6px solid #0f4c81;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#paper .head{align-items:center;border-bottom:3px double #0f4c81;padding-bottom:10px}#paper .head strong{font-size:1.35rem;color:#0f4c81}#paper .logo{flex:none;width:78px;height:78px}
+#paper .pt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;background:#eef4fb;border:1px solid #cfdeee;border-radius:8px;padding:8px 12px;margin:10px 0}
+#paper .pt small{color:#52677a;font-size:.85em}#paper .pt .b,#paper .pt .b small{font-weight:700;color:#0b1b2e}#paper .pt .dt{margin-right:8px}
+#paper .body{grid-template-columns:31% 1fr;gap:18px}#paper .body>div:first-child{border-right:2px solid #cfdeee}
+#paper .body b{color:#0f4c81;font-size:.95rem;border-bottom:1px solid #cfdeee;padding-bottom:2px;margin-top:14px}
+#paper .body>div:last-child>b:first-child{font:700 2rem/1.1 Georgia,serif;border:0;margin-top:4px}
+#paper ol{padding-left:22px;margin:8px 0}#paper li{margin-bottom:11px;break-inside:avoid;white-space:normal}#paper li strong{display:block;font-size:1.04em}
+#paper .dose{display:grid;grid-template-columns:36% 24% 1fr;gap:10px;margin-top:2px}#paper .dose span{overflow-wrap:anywhere}
+#paper .foot{break-inside:avoid}#paper .chm{border-top:3px double #0f4c81;color:#0f4c81;font-weight:500;break-inside:avoid}
+#write .med .g{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media print{#paper{border-top:6px solid #0f4c81!important;padding-top:8px!important}#paper .body{min-height:142mm!important}#paper .foot{margin-top:8px}
+#paper.a5{font-size:11px}#paper.a5 .body{min-height:92mm!important}#paper.pad{border-top:0!important;padding-top:var(--pt)!important}#paper.pad .body{min-height:0!important}}
+</style>
+<script>
+// ওষুধের ঘরে আলাদা "Strength" (mg) ও "Dose"
+(()=>{const base=addMed;
+addMed=function(m={}){base(m);const med=$('meds').lastChild,g=med.querySelector('.g'),d=g.querySelector('[data-k="d"]').parentElement;
+d.firstChild.textContent='Dose';
+const l=el('label','Strength (mg)'),i=el('input');i.dataset.k='s';i.placeholder='e.g. 500 mg';i.value=m.s||'';l.append(i);g.insertBefore(l,d);
+const box=g.nextElementSibling,first=box.firstChild;
+for(const v of['5 mg','10 mg','20 mg','50 mg','100 mg','250 mg','500 mg']){const b=el('button',v,'sc'+(i.value===v?' on':''));b.type='button';b.onclick=()=>{i.value=v};box.insertBefore(b,first)}};
+// আগে থেকে খোলা খালি ঘরটি নতুন করে বানানো
+if([...document.querySelectorAll('.med input')].every(e=>!e.value)){$('meds').textContent='';addMed()}
+})();
+</script>
+<style>#oebox{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}</style>
+<script>
+// On Examination-এর আলাদা ঘর: মান লিখলে নিচের বাক্সে লাইন তৈরি হয়
+(()=>{
+const F_OE=[['BP','120/80',' mm Hg'],['Pulse','80','/min'],['Temp','98.6','°F'],['SpO2','98','%'],['Lung','Enter finding',''],['Heart','Enter finding','']];
+const area=$('oe'),label=area.parentElement,box=el('div'),inp={};box.id='oebox';
+const linesOf=()=>area.value.split('\n').filter(t=>t.trim());
+const starts=(line,k)=>line.toLowerCase().startsWith(k.toLowerCase()+':');
+function write(k,unit,value){
+  const list=linesOf(),at=list.findIndex(t=>starts(t,k)),v=value.trim();
+  const numeric=/^[0-9০-৯.\/ ]+$/.test(v),line=v&&k+': '+v+(numeric?unit:'');
+  if(at>=0){line?list[at]=line:list.splice(at,1)}else if(line)list.push(line);
+  area.value=list.join('\n');
+}
+function sync(){
+  for(const[k,,unit]of F_OE){const line=linesOf().find(t=>starts(t,k));let v=line?line.slice(k.length+1).trim():'';
+    if(unit&&v.endsWith(unit.trim()))v=v.slice(0,-unit.trim().length).trim();inp[k].value=v}
+}
+for(const[k,hint,unit]of F_OE){const l=el('label',k+(unit?' ('+unit.trim()+')':'')),i=el('input');i.placeholder=hint;inp[k]=i;i.oninput=()=>write(k,unit,i.value);l.append(i);box.append(l)}
+label.before(box);
+label.firstChild.textContent='On Examination (all findings, add anything else here)';
+area.addEventListener('input',sync);
+const baseFill=fill;fill=function(r,keep){baseFill(r,keep);sync()};
+const baseTab=tab;tab=function(t){baseTab(t);if(t==='write')sync()};
+})();
+</script>
+<style>.order{display:flex;gap:8px;margin-top:6px}.order button{padding:5px 14px;font-size:.8rem}</style>
+<script>
+// ওষুধের ক্রম উপরে-নিচে সরানো
+(()=>{const base=addMed;
+addMed=function(m){base(m);const med=$('meds').lastChild,bar=el('div',null,'order');
+for(const[text,up]of[['↑ Up',true],['↓ Down',false]]){const b=el('button',text);b.type='button';
+b.onclick=()=>{const other=up?med.previousElementSibling:med.nextElementSibling;if(other)up?other.before(med):other.after(med)};bar.append(b)}
+med.insertBefore(bar,med.lastChild)};
+if([...document.querySelectorAll('.med input')].every(e=>!e.value)){$('meds').textContent='';addMed()}
+})();
+</script>
+<style media="screen">
+:root,:root[data-accent]{--acc:#0f766e;--soft:#e3f4f1;--bg:#f3f7f6;--line:#e1ebe9;--grad:linear-gradient(135deg,#0f766e,#0891b2);--navbg:linear-gradient(180deg,#06231f,#0a3a37 55%,#0b3a4a);--glow:#0f766e}
+:root[data-accent="blue"]{--acc:#2f5bea;--soft:#e9efff;--bg:#f4f6fb;--line:#e6eaf6;--grad:linear-gradient(135deg,#2f5bea,#0ea5e9);--navbg:linear-gradient(180deg,#0b1430,#13234d);--glow:#2f5bea}
+:root[data-accent="plum"]{--acc:#7c3a8d;--soft:#f5eaf7;--bg:#f8f5f9;--line:#ede4ef;--grad:linear-gradient(135deg,#7c3a8d,#c2416b);--navbg:linear-gradient(180deg,#220f2b,#3d1a47);--glow:#7c3a8d}
+:root[data-dark]{--acc:#2dd4bf;--soft:#123833;--bg:#07110f;--card:#0e1c1a;--line:#1d3531}
+:root[data-dark][data-accent="blue"]{--acc:#7c9bff;--soft:#1a2750;--bg:#070d18;--card:#101a2b;--line:#1f2d47}
+:root[data-dark][data-accent="plum"]{--acc:#d79ae3;--soft:#362040;--bg:#120b15;--card:#1d1322;--line:#38253f}
+:root[data-dark] button.main{color:#04110f}
+body{background:var(--bg)}nav{background:var(--navbg)!important}
+nav button.on,nav [data-t="write"].on{box-shadow:0 10px 22px -10px var(--glow)}
+.hero,.cover,.pbar,#login #pklogin{background:var(--grad)!important;box-shadow:0 20px 40px -22px var(--glow)!important}
+.hero button{color:var(--glow)}
+@media(min-width:900px){
+body.in main{padding-left:84px}
+nav{width:68px;transition:width .22s;overflow-x:hidden}
+nav button small{display:none}nav button{justify-content:center}nav>i{align-self:center!important;cursor:pointer}
+nav.open{width:212px;box-shadow:18px 0 40px -16px #0007}
+nav.open button{justify-content:flex-start}nav.open button small{display:inline;white-space:nowrap}
+}
+@media(min-width:900px) and (hover:hover){
+nav:not(.shut):hover{width:212px;box-shadow:18px 0 40px -16px #0007}
+nav:not(.shut):hover button{justify-content:flex-start}nav:not(.shut):hover button small{display:inline;white-space:nowrap}
+}
+</style>
+<script>
+// মেনু: সাধারণত শুধু আইকন, বাছাই করলেই গুটিয়ে যায়
+(()=>{
+let accent='green';try{accent=localStorage.getItem('rx-accent')||accent}catch(e){}
+document.documentElement.setAttribute('data-accent',accent);
+const card=el('div',null,'card'),l=el('label','App theme'),sel=el('select');
+for(const[v,t]of[['green','Emerald green'],['blue','Blue'],['plum','Plum']]){const o=el('option',t);o.value=v;sel.append(o)}
+sel.value=accent;sel.onchange=()=>{document.documentElement.setAttribute('data-accent',sel.value);try{localStorage.setItem('rx-accent',sel.value)}catch(e){}};
+l.append(sel);card.append(l);
+const panel=$('dark')&&$('dark').closest('.dp');if(panel)panel.prepend(card);
+const nav=document.querySelector('nav');if(!nav)return;
+const shut=()=>{nav.classList.remove('open');nav.classList.add('shut');document.activeElement?.blur?.()};
+nav.querySelectorAll('button[data-t]').forEach(b=>{b.title=b.textContent.trim();b.addEventListener('click',shut)});
+nav.addEventListener('mouseleave',()=>nav.classList.remove('shut'));
+const logo=nav.querySelector('i');if(logo){logo.title='Open menu';logo.onclick=()=>{nav.classList.remove('shut');nav.classList.toggle('open')}}
+document.addEventListener('click',e=>{if(!nav.contains(e.target))nav.classList.remove('open')});
+})();
+</script>
+<style media="screen">
+:root[data-accent="official"]{--acc:#12467a;--soft:#eaf1f8;--bg:#f2f4f7;--card:#fff;--ink:#152235;--mute:#5b6879;--line:#d9dee6;--grad:linear-gradient(90deg,#12467a,#12467a);--navbg:#0c1f36;--glow:#12467a;--gold:#b08d3c}
+:root[data-dark][data-accent="official"]{--acc:#7fb2e8;--soft:#172a42;--bg:#0a111b;--card:#111b29;--ink:#e6edf5;--mute:#93a3b8;--line:#243449;--grad:linear-gradient(90deg,#1d5a96,#1d5a96);--navbg:#08111f}
+[data-accent="official"] body{background:var(--bg)}
+[data-accent="official"] :is(.card,.stats>div,.med){border-radius:8px;box-shadow:0 1px 3px #0c1f3612;border:1px solid var(--line)}
+[data-accent="official"] :is(button,input,select,textarea,.abtn,.pick){border-radius:6px}
+[data-accent="official"] button.main{box-shadow:none}
+[data-accent="official"] :is(.hero,.cover,.pbar){border-radius:8px;background:var(--card)!important;color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--acc);box-shadow:0 1px 3px #0c1f3612!important}
+[data-accent="official"] :is(.hero,.cover) :is(b,span,h2){color:var(--ink)}
+[data-accent="official"] .hero:before,[data-accent="official"] .hero:after,[data-accent="official"] .doc{display:none}
+[data-accent="official"] :is(.hero,.cover) button{background:var(--acc);color:#fff;box-shadow:none}
+[data-accent="official"] .pbar>span{background:var(--soft);border-radius:8px}
+[data-accent="official"] h1{font-size:1.45rem;font-weight:700}[data-accent="official"] #sub{border-bottom:1px solid var(--line);padding-bottom:10px}
+[data-accent="official"] .card h2{font-size:.98rem;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+[data-accent="official"] .card h2:before{background:var(--acc);width:3px;border-radius:0}
+[data-accent="official"] .stats>div:after{height:2px;background:var(--acc)}
+[data-accent="official"] :is(.st em,.ql i){filter:grayscale(1);opacity:.75}[data-accent="official"] .st em{background:var(--soft);border-radius:6px}
+[data-accent="official"] .ql button{border-radius:6px;border:1px solid var(--line);background:var(--card)}
+[data-accent="official"] .ptabs{border-radius:8px;box-shadow:none}[data-accent="official"] .ptabs button{border-radius:6px}
+[data-accent="official"] nav{box-shadow:none}[data-accent="official"] nav>i{background:#fff;color:#0c1f36;border-radius:6px;box-shadow:0 0 0 2px var(--gold)}
+[data-accent="official"] nav button{border-radius:6px}[data-accent="official"] nav button.on{background:#ffffff1a;box-shadow:inset 3px 0 0 var(--gold);color:#fff}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-bottom:2px solid var(--acc);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.mast b{display:block;font-size:1.05rem}.mast small{color:var(--mute);display:block}.mast>div:last-child{text-align:right}
+</style>
+<style media="print">#paper{border-top-color:#12467a!important}#paper .head,#paper .chm{border-color:#12467a!important}#paper .head strong,#paper .body b,#paper .chm{color:#12467a!important}</style>
+<script>
+// অফিসিয়াল থিম ও উপরের পরিচয়-পট্টি
+(()=>{
+const root=document.documentElement;let saved=null;try{saved=localStorage.getItem('rx-look')}catch(e){}
+root.setAttribute('data-accent',saved||'official');
+const panel=$('dark')&&$('dark').closest('.dp'),sel=panel&&panel.querySelector('select');
+if(sel){const o=el('option','Official (navy)');o.value='official';sel.prepend(o);sel.value=saved||'official';
+  sel.onchange=()=>{root.setAttribute('data-accent',sel.value);try{localStorage.setItem('rx-look',sel.value)}catch(e){}}}
+const app=$('app');if(!document.querySelector('nav'))return;
+const mast=el('div',null,'mast noprint'),left=el('div'),right=el('div'),name=el('b'),role=el('small'),date=el('b'),place=el('small');
+left.append(name,role);right.append(date,place);mast.append(left,right);app.prepend(mast);
+const base=docPage;docPage=function(){base();
+  const info=(doctor.en||doctor.info||'').split('\n').filter(Boolean);
+  name.textContent=info[0]||'Prescription Pad';role.textContent=info[1]||'';
+  date.textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});place.textContent=chamberText().split('\n')[0]};
+})();
+</script>
+<style media="screen">
+:root[data-accent="nova"]{--acc:#4f46e5;--soft:#eeedfd;--bg:#f5f5f7;--card:#fff;--ink:#111118;--mute:#6b6b7b;--line:#ececf1;--grad:linear-gradient(135deg,#4f46e5,#7c3aed);--navbg:#111118;--glow:#4f46e5}
+:root[data-dark][data-accent="nova"]{--acc:#9d96ff;--soft:#24224a;--bg:#09090c;--card:#141419;--ink:#f1f1f5;--mute:#9a9aab;--line:#26262f}
+[data-accent="nova"] :is(.card,.stats>div,.med){border-radius:22px;border:1px solid var(--line);box-shadow:0 1px 2px #1111180a}
+[data-accent="nova"] :is(button,input,select,textarea){border-radius:14px}
+[data-accent="nova"] nav>i{background:var(--grad)}[data-accent="nova"] nav button.on{background:var(--grad)}
+[data-accent="nova"] :is(.pbar,.cover){background:var(--grad)!important;color:#fff;border-radius:24px}
+.card h2:before{display:none!important}
+#home .card h2{border:0;padding:0;margin-bottom:12px;font-size:1.02rem}
+#bento{display:grid;gap:14px}
+#bento>*,.bcol>*{margin:0;min-width:0}
+.bcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.bmain{display:grid;gap:14px}@media(min-width:760px){.bmain{grid-template-columns:1.55fr 1fr;align-items:start}}
+#bento .search{margin:0}#bento .search input{border:1px solid var(--line);padding:15px 20px;border-radius:18px}
+#bento .hero{display:block;background:radial-gradient(500px 260px at 90% -20%,#8b5cf6aa,transparent),radial-gradient(420px 260px at -5% 120%,#06b6d466,transparent),#111118!important;color:#fff;border:0;border-radius:28px;padding:26px;box-shadow:0 24px 50px -28px #111118!important}
+#bento .hero :is(b,span,small,#hours){color:#fff}#bento .hero b{font-size:2rem;letter-spacing:-.01em}#bento .hero span{font-size:1rem;opacity:.75}
+#bento .hero>div>button,#bento .hero .doc{display:none}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+#bento .hero .tiles button{display:flex;flex-direction:column;align-items:flex-start;gap:14px;background:#ffffff14;border:1px solid #ffffff1f;color:#fff;border-radius:20px;padding:14px;margin:0;box-shadow:none;font-size:.85rem;text-align:left}
+#bento .hero .tiles button:first-child{background:#fff;color:#111118}
+.tiles svg,.st em svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bento .stats{margin:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#bento .stats .st{display:block;padding:18px}.stats .st:after{display:none}
+#bento .st em{filter:none;opacity:1;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c);border-radius:14px;width:42px;height:42px;margin-bottom:14px}
+#bento .st strong{font-size:2.3rem;line-height:1.1;letter-spacing:-.03em}
+#recent .row{border:0;border-radius:16px;padding:10px;margin-bottom:4px;justify-content:flex-start}
+#recent .row span{flex:1;min-width:0;font-size:.9rem}
+#recent .row span:before{content:attr(data-i);float:left;width:44px;height:44px;margin-right:12px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+#recent .row button{border:0;background:var(--soft);color:var(--acc)}
+[data-accent="nova"] .bars i{background:var(--grad);border-radius:8px}.bars{align-items:flex-end;min-height:130px}
+#due:not(:has(.row)),#week:not(:has(.row)),#g3:not(:has(.donut)){text-align:center;color:var(--mute);padding:18px;border:1px dashed var(--line);border-radius:16px}
+.mast button{margin-left:10px;padding:7px 14px}.mast{border-radius:18px;border-bottom:1px solid var(--line)}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+// নতুন হোম বিন্যাস
+(()=>{
+const root=document.documentElement;let look=null;try{look=localStorage.getItem('rx-look2')}catch(e){}
+root.setAttribute('data-accent',look||'nova');
+const sel=$('dark')&&$('dark').closest('.dp')?.querySelector('select');
+if(sel){const o=el('option','Modern (new)');o.value='nova';sel.prepend(o);sel.value=look||'nova';
+  sel.onchange=()=>{root.setAttribute('data-accent',sel.value);try{localStorage.setItem('rx-look2',sel.value)}catch(e){}}}
+const home=$('home'),hero=home.querySelector('.hero');if(!hero||!document.querySelector('nav'))return;
+const card=id=>$(id).closest('.card'),q=s=>home.querySelector(s);
+const bento=el('div'),main=el('div',null,'bmain'),left=el('div',null,'bcol'),right=el('div',null,'bcol');bento.id='bento';
+const svg=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
+const tiles=el('div',null,'tiles');
+for(const[t,n,p]of[['write','New prescription','<path d="M12 5v14M5 12h14"/>'],['find','Patient list','<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 8v6M14 11h6"/>'],['scan','QR scan','<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>'],['lib','Medicine','<path d="M10 3.5a4.5 4.5 0 016.5 6.5l-7 7A4.5 4.5 0 013 10.5zM7 7l7 7"/>']]){
+  const b=el('button');b.innerHTML=svg(p);b.append(el('div',n));b.onclick=()=>tab(t);tiles.append(b)}
+hero.append(tiles);
+const icons=['<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/>','<path d="M3 7h18v12H3zM3 11h18M16 15h2"/>','<path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/>','<path d="M3 6h6l2 3h10v11H3z"/>'];
+home.querySelectorAll('.st em').forEach((e,i)=>e.innerHTML=svg(icons[i]||icons[0]));
+left.append(card('recent'),card('g1'),card('g2'),card('rep'));
+right.append(card('cal'),card('due'),card('week'),card('g3'));
+main.append(left,right);
+const warn=q('.note.red');
+bento.append(q('.search'),$('hres'),hero,q('.stats'),main);
+home.textContent='';if(warn)home.append(warn);home.append(bento);
+const out=$('out'),mast=document.querySelector('.mast');
+if(out&&mast){const p=out.parentElement;mast.lastChild.append(out);p.remove()}
+const base=docPage;docPage=function(){base();
+  $('recent').querySelectorAll('.row span').forEach(s=>s.dataset.i=s.textContent.replace(/^(mrs?|ms)\.?\s+/i,'').slice(0,2).toUpperCase())};
+})();
+</script>
+<style media="screen">
+#write{max-width:760px;margin:auto}#write .cols{display:block}
+.steps{position:sticky;top:6px;z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;margin-bottom:12px}
+.steps button{border:0;background:none;color:var(--mute);padding:8px 2px;font-size:.85rem}.steps button.main{color:#fff;background:var(--grad)}
+#app:has(#write:not([hidden])) .mast{display:none}
+.stepnav{display:flex;justify-content:space-between;gap:8px;margin:0 0 12px}.stepnav button:last-child{margin-left:auto}
+#write .vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;grid-column:1/-1}
+#write .ngrid{grid-template-columns:minmax(0,1fr)}#write textarea{min-height:0}
+#write details{grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+#write details[open] summary{margin-bottom:8px}#write details label{margin-bottom:8px}
+#write .med .chips{display:block!important}.crow{display:flex;gap:6px;overflow-x:auto;padding:3px 0;scrollbar-width:none}.crow .sc{flex:none}
+#write .med .order{justify-content:space-between;align-items:center}#write .med .order .del{margin-left:auto;border:0;background:none;color:#d03b3b}
+.quick{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+</style>
+<script>
+// প্রেসক্রিপশন ফর্ম: চার ধাপে গোছানো
+(()=>{
+const w=$('write'),cols=w.querySelector('.cols'),cards=cols?[...cols.querySelectorAll('.card')]:[];
+if(cards.length<4||!document.querySelector('nav'))return;
+const[pat,exam,med,adv]=cards,lab=id=>$(id).parentElement;
+const fold=(title,...nodes)=>{const d=el('details');d.append(el('summary',title),...nodes);return d};
+// ধাপ ২: আগে দরকারি, বাকিটা ভাঁজ করা
+const grid=exam.querySelector('.ngrid'),vit=el('div',null,'vit'),oebox=$('oebox');
+if(oebox){vit.append(...oebox.children);oebox.remove()}
+$('cc').rows=2;$('dx').rows=2;$('ix').rows=2;
+const parts=[lab('cc'),vit,lab('dx'),lab('ix'),fold('＋ Choose tests (CBC, ECG…)',$('ticks')),fold('＋ More (History, I/H, other findings)',lab('hx'),lab('ih'),lab('oe'))];
+grid.textContent='';grid.append(...parts);
+// ধাপ ১ ও টেমপ্লেট
+pat.append(fold('Have an existing patient ID?',lab('pid')));
+const tplCard=lab('tsel').parentElement,tpl=fold('Use or save a template',lab('tsel'),$('tkeep'));tplCard.replaceWith(tpl);
+// ফলো-আপের দ্রুত বোতাম
+const quick=el('div',null,'quick');
+for(const[t,n]of[['In 7 days',7],['In 15 days',15],['In 1 month',30],['In 3 months',90]]){const b=el('button',t,'sc');b.type='button';
+  b.onclick=()=>{const d=new Date();d.setDate(d.getDate()+n);$('fdate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('follow').value=$('lang').value==='bn'?({7:'\u09ed \u09a6\u09bf\u09a8 \u09aa\u09b0',15:'\u09e7\u09eb \u09a6\u09bf\u09a8 \u09aa\u09b0',30:'\u09e7 \u09ae\u09be\u09b8 \u09aa\u09b0',90:'\u09e9 \u09ae\u09be\u09b8 \u09aa\u09b0'})[n]+' \u09a6\u09c7\u0996\u09be \u0995\u09b0\u09ac\u09c7\u09a8':'Visit '+t.toLowerCase()};quick.append(b)}
+const more=fold('Chamber, language and fee',lab('chno'),lab('lang'),lab('fee'));
+lab('follow').after(quick);quick.parentElement.after(more);
+adv.querySelector('h2').lastChild.textContent='Advice and follow-up';
+// ওষুধের বোতামগুলো সারিতে ভাগ
+const base=addMed;
+addMed=function(m){base(m);const card=$('meds').lastChild,chips=card.querySelector('.g').nextElementSibling;
+  const rows=[el('div',null,'crow'),el('div',null,'crow'),el('div',null,'crow')];
+  for(const b of[...chips.children]){const t=b.textContent;rows[/mg$/.test(t)?0:/\+/.test(t)?1:2].append(b)}
+  chips.className='chips';chips.append(rows[1],rows[2],rows[0]);
+  const del=card.lastChild;del.className='del';card.querySelector('.order').append(del)};
+if([...document.querySelectorAll('.med input')].every(e=>!e.value)){$('meds').textContent='';addMed()}
+// ধাপ
+const names=['1 Patient','2 Exam','3 Medicine','4 Advice'],bar=el('div',null,'steps'),nav=el('div',null,'stepnav');
+let at=0;
+const prev=btn('← Back',()=>go(at-1)),next=btn('Next →',()=>go(at+1),'main');nav.append(prev,next);
+function go(i){at=Math.max(0,Math.min(3,i));cards.forEach((c,k)=>c.hidden=k!==at);[...bar.children].forEach((b,k)=>b.classList.toggle('main',k===at));
+  prev.hidden=at===0;next.hidden=at===3;tpl.hidden=at!==0}
+names.forEach((t,i)=>bar.append(btn(t,()=>go(i))));
+cols.textContent='';cols.append(...cards);cols.before(bar);cols.after(nav);go(0);
+const baseFill=fill;fill=function(r,keep){baseFill(r,keep);if(!keep)go(0)};
+})();
+</script>
+<style>#langbtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:8;padding:6px 14px;border-radius:30px;font-size:.85rem}main{position:relative}@media print{#langbtn{display:none}}</style>
+<script>
+// পুরো অ্যাপের ভাষা: বাংলা / English (প্রেসক্রিপশনের কাগজের ভাষা আলাদা সেটিং)
+(()=>{
+let lang='en';try{lang=localStorage.getItem('rx-ui2')||'en'}catch(e){}
+const PAIRS=`ড্যাশবোর্ড|Dashboard
+হোম|Home
+রোগী|Patients
+নতুন Rx|New Rx
+ওষুধ|Medicine
+স্ক্যান|Scan
+টাইমলাইন|Timeline
+প্রোফাইল|Profile
+টেমপ্লেট|Template
+কার্ড|Card
+ওয়েবসাইট|Website
+আপনার দৈনিক কাজ|Your daily clinical work
+প্রত্যেক রোগীর রেকর্ড|One record for each patient
+নতুন প্রেসক্রিপশন|New prescription
+গোছানো ক্লিনিক্যাল নোট|Structured clinical note
+রোগীর প্রোফাইল|Patient profile
+টেমপ্লেটসমূহ|Templates
+ভিজিটিং কার্ড|Visiting card
+চেম্বারের ওয়েবসাইট|Chamber website
+ওষুধের তালিকা|Medicine library
+আপনার আগে লেখা ওষুধ|Medicines you have prescribed before
+QR স্ক্যান|QR scan
+দ্রুত রোগী খোঁজা|Fast patient lookup
+তারিখ অনুযায়ী প্রেসক্রিপশন|All prescriptions by date
+প্রতিটি প্রেসক্রিপশনে দেখাবে|Shown on every prescription
+প্রেসক্রিপশন প্রিভিউ|Prescription preview
+প্রিন্টযোগ্য প্রেসক্রিপশন|Printable prescription
+প্রেসক্রিপশন ও রোগীর রেকর্ড|Doctor prescription & patient records
+লগইন|Log in
+লগআউট|Log out
+ইমেইল|Email
+পাসওয়ার্ড|Password
+পাসওয়ার্ড ভুলে গেছেন?|Forgot password?
+আঙুলের ছাপ দিয়ে ঢুকতে ছোঁয়ান|Touch to sign in with fingerprint
+☰ আরও|☰ More
+💊 ওষুধ|💊 Medicine
+🕒 টাইমলাইন|🕒 Timeline
+👨‍⚕️ ডাক্তার|👨‍⚕️ Doctor
+📋 টেমপ্লেট|📋 Templates
+🪪 কার্ড|🪪 Card
+🌐 ওয়েবসাইট|🌐 Website
+রোগী খুঁজুন: নাম, ফোন বা আইডি|Find patient: name, phone or ID
+স্বাগতম,|Welcome,
+রোগী তালিকা|Patient list
+আজকের রোগী|Today's patients
+আজকের আয়|Today's income
+আজ ফলো-আপ|Follow-ups today
+মোট রোগী|Total patients
+আজকের ফলো-আপ|Today's follow-ups
+আজ কোনো ফলো-আপ নেই।|No follow-ups today.
+আগামী ৭ দিনের ফলো-আপ|Follow-ups in the next 7 days
+কোনো ফলো-আপ নেই।|No follow-ups.
+রোগের ভাগ|Diagnoses
+এখনো কোনো তথ্য নেই।|No data yet.
+ক্যালেন্ডার|Calendar
+সাম্প্রতিক রোগী ও নোট|Recent patients and notes
+শেষ ৭ দিনের রোগী|Patients, last 7 days
+৬ মাসের আয় (৳)|Income, 6 months (৳)
+মাসিক রিপোর্ট|Monthly report
+প্রেসক্রিপশন|Prescriptions
+নতুন রোগী|New patients
+আগের রোগী|Returning patients
+আয় (৳)|Income (৳)
+বেশি দেখা রোগ|Top diagnoses
+বেশি লেখা ওষুধ|Top medicines
+নেই|None
+দেখুন|View
+১ রোগী|1 Patient
+২ পরীক্ষা|2 Exam
+৩ ওষুধ|3 Medicine
+৪ উপদেশ|4 Advice
+রোগীর তথ্য|Patient information
+রোগের বিবরণ|Clinical details
+উপদেশ ও ফলো-আপ|Advice and follow-up
+ফোন নম্বর|Phone number
+রোগীর নাম|Patient name
+বয়স|Age
+লিঙ্গ|Sex
+মহিলা|Female
+পুরুষ|Male
+অন্যান্য|Other
+ওজন (kg)|Weight (kg)
+আগের রোগীর আইডি আছে?|Have an existing patient ID?
+টেমপ্লেট ব্যবহার বা সংরক্ষণ|Use or save a template
+টেমপ্লেট বাছুন|Choose a template
+টেমপ্লেট হিসেবে রাখুন|Save as template
+ওষুধের নাম|Medicine name
+পরিমাণ (mg)|Strength (mg)
+ডোজ|Dose
+কতদিন|Duration
+নির্দেশনা|Instruction
+বাদ দিন|Remove
+↑ উপরে|↑ Up
+↓ নিচে|↓ Down
++ আরেকটি ওষুধ যোগ করুন|+ Add another medicine
+＋ পরীক্ষা বাছুন (CBC, ECG…)|＋ Choose tests (CBC, ECG…)
+＋ আরও তথ্য (History, I/H, অন্য ফলাফল)|＋ More (History, I/H, other findings)
+বিশেষ উপদেশ|Special advice
+ফলো-আপের তারিখ|Follow-up date
+ফলো-আপ|Follow-up
+চেম্বার, ভাষা ও ফি|Chamber, language and fee
+চেম্বার|Chamber
+প্রিন্টের ভাষা|Print language
+ফি (টাকা, প্রিন্টে আসবে না)|Fee (Tk, not printed)
+৭ দিন পর|In 7 days
+১৫ দিন পর|In 15 days
+১ মাস পর|In 1 month
+৩ মাস পর|In 3 months
+← আগের ধাপ|← Back
+পরের ধাপ →|Next →
+ফর্ম খালি করুন|Clear form
+প্রিভিউ|Preview
+প্রেসক্রিপশন ইস্যু করুন|Issue prescription
+ফিরে যান|Go back
+এটি থেকে নতুন প্রেসক্রিপশন|New prescription from this
+সংশোধন করুন|Correct
+প্রিন্ট / PDF|Print / PDF
+ডিলিট করুন|Delete
+কাগজ|Paper
+সবাই|All
+আজকের|Today
+ফলো-আপ বাকি|Follow-up due
+অ্যালার্জি আছে|Has allergy
+সব রোগীর রেকর্ড এক জায়গায়|All patient records in one place
+কোনো রোগী পাওয়া যায়নি।|No patient found.
+✚ Rx|✚ Rx
+☎ কল|☎ Call
+মুছুন|Delete
+পরিচয়|Identity
+লোগো ও স্বাক্ষর|Logo and signature
+সেটিংস ও নিরাপত্তা|Settings and security
+নাম ও যোগ্যতা|Name and qualifications
+তথ্য সংরক্ষণ করুন|Save details
+প্রেসক্রিপশনে যেমন দেখাবে|Prescription header preview
+ডার্ক মোড|Dark mode
+বড় অক্ষর|Large text
+অ্যাপের রং|App theme
+পাসওয়ার্ড বদল|Change password
+পাসওয়ার্ড বদলান|Change password
+বর্তমান পাসওয়ার্ড|Current password
+নতুন পাসওয়ার্ড|New password
+আবার লিখুন|Type again
+ব্যাকআপ|Backup
+সব রেকর্ড ডাউনলোড করুন|Download all records
+চালু সেশন|Active sessions
+লগইন হিস্ট্রি|Login history
+এই ডিভাইস যুক্ত করুন|Add this device
+সাপ্তাহিক সময়সূচি|Weekly schedule
+সময়সূচি সংরক্ষণ|Save schedule
+সংরক্ষিত হয়েছে।|Saved.
+সংরক্ষণ হয়নি।|Not saved.
+রোগীর নাম ও অন্তত একটি ওষুধ লিখুন।|Enter the patient name and at least one medicine.
+নতুন রোগীর আইডির জন্য বয়স ও মোবাইল নম্বর লিখুন।|Enter age and mobile number for a new patient ID.
+র|Su
+সো|Mo
+ম|Tu
+বু|We
+বৃ|Th
+শু|Fr
+শ|Sa
+১|1
+২|2
+৩|3
+৪|4
+লিখুন, যেমন: Napa|Type, e.g. Napa
+যেমন: 500 mg|e.g. 500 mg
+ফলাফল লিখুন|Enter finding
+যেমন: ৩ মাস পর দেখা করবেন|e.g. Visit after 3 months`;
+const map=new Map();for(const line of PAIRS.split('\n')){const[bn,en]=line.split('|');if(bn!==en)map.set(lang==='en'?bn:en,lang==='en'?en:bn)}
+const digits=t=>t.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const RULES=lang==='en'?[[/^আজকের ফলো-আপ \((\d+)\)$/,'Today\'s follow-ups ($1)'],[/^([▲▼]) (\d+) গতকালর তুলনায়$/,'$1 $2 vs yesterday'],[/^গতকালর সমান$/,'Same as yesterday'],[/^([▲▼]) (\d+) গত মাসর তুলনায়$/,'$1 $2 vs last month'],[/^আগামী ৭ দিনে (\d+)$/,'$1 in next 7 days'],[/^ভিজিট (\d+) • সর্বশেষ (.+)$/,'Visits $1 • Last $2']]:[];
+const skip='#paper,#pdoc,#dprev,#pub,.vc,.mid,.sc:not(.quick .sc),.sug,#lib .ptabs,textarea,script,style,#langbtn';
+function fix(n){
+  if(n.nodeType===3){const p=n.parentElement,raw=n.nodeValue,t=raw.trim();if(!t||!p||p.closest(skip))return;
+    let to=map.get(t);if(!to)for(const[re,sub]of RULES)if(re.test(t)){to=t.replace(re,sub);break}
+    if(to&&to!==t){if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.value=p.textContent;n.nodeValue=raw.replace(t,to)}return}
+  if(n.nodeType!==1)return;
+  if(!n.closest(skip)){for(const a of['placeholder','title']){const v=n.getAttribute(a);if(v&&map.get(v))n.setAttribute(a,map.get(v))}
+    if(n.tagName==='OPTION'&&!n.hasAttribute('value'))n.value=n.textContent}
+  n.childNodes.forEach(fix);
+}
+document.documentElement.lang=lang;fix(document.body);
+new MutationObserver(list=>{for(const m of list)m.type==='characterData'?fix(m.target):m.addedNodes.forEach(fix)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+if(lang==='en'){const base=docPage;docPage=function(){base();$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}}
+const b=el('button',lang==='en'?'বাংলা':'English');b.id='langbtn';b.type='button';
+b.onclick=()=>{if($('write')&&!$('write').hidden&&$('name').value&&!confirm('Changing language will clear unsaved form text. Continue?'))return;
+  try{localStorage.setItem('rx-ui2',lang==='en'?'bn':'en')}catch(e){}location.reload()};
+document.querySelector('main').append(b);
+})();
+</script>
+<style>
+#paper{position:relative}
+.wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.wm span{position:absolute;white-space:nowrap;transform:rotate(-28deg);font-weight:700;font-size:13px;color:#12467a;opacity:.08}
+.wm b{position:absolute;left:0;right:0;top:42%;text-align:center;transform:rotate(-24deg);font-size:54px;color:#c0262d;opacity:.2}
+.vcode{font-size:10px;color:#52677a;text-align:center;margin-top:8px}
+.dupbox{border:2px solid #d97706;margin-bottom:12px}
+.ask{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:14px}.ask>div{width:min(440px,100%);max-height:85vh;overflow:auto;margin:0}
+#net{position:sticky;top:0;z-index:25;background:#b45309;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+#net button{padding:4px 12px}
+@media print{.wm{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}#net,.ask,.dupbox{display:none!important}}
+</style>
+<script>
+/* ===== Watermark and locked PDF ===== */
+(()=>{
+const mark=r=>{const P=$('paper');P.querySelectorAll('.wm,.vcode').forEach(e=>e.remove());
+  const first=String(r.name||'').replace(/^((mrs?|ms|mst|md|dr)\b\.?|\u09ae\u09cb\u099b\u09be\u0983|\u09ae\u09cb\u0983|\u09a1\u09be\u0983)\s*/i,'').trim().split(/\s+/)[0];
+  const text=[first,r.pid,r.date].filter(Boolean).join(' • '),w=el('div',null,'wm');
+  for(let y=0;y<12;y++)for(let x=0;x<3;x++){const s=el('span',text);s.style.top=(y*9+3)+'%';s.style.left=(x*38-(y%2)*18)+'%';w.append(s)}
+  if(r.draft)w.append(el('b','DRAFT - NOT VALID'));else if(r.replaced)w.append(el('b','SUPERSEDED'));
+  P.append(w);
+  if(!r.draft&&r.token)P.append(el('div','Verification code: '+(r.vcode||r.token.slice(0,8).toUpperCase())+' • Scan the QR code to check the original record.','vcode'))};
+const base=render;render=function(r){base(r);mark(r);const b=$('lockpdf');if(b)b.hidden=!!r.draft};
+if(current)mark(current);
+const libs={};
+const load=src=>libs[src]||(libs[src]=new Promise((ok,no)=>{const s=el('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];s.remove();no(Error('library'))};document.head.append(s)}));
+const pr=$('pr');if(!pr)return;
+const b=btn('🔒 Locked PDF',async()=>{const r=current;if(!r||r.draft)return;b.disabled=true;say('Preparing PDF…');
+  try{await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    await document.fonts?.ready;
+    const canvas=await html2canvas($('paper'),{scale:2,backgroundColor:'#fff',windowWidth:1100,useCORS:true,onclone:d=>{
+      d.body.style.zoom=1;d.documentElement.removeAttribute('data-dark');
+      for(let n=d.getElementById('paper').parentElement;n;n=n.parentElement){n.style.maxWidth='none';n.style.animation='none'}
+      const p=d.getElementById('paper');p.classList.remove('pad');
+      Object.assign(p.style,{width:'794px',minHeight:'1123px',display:'flex',flexDirection:'column',borderRadius:'0',animation:'none'});
+      p.querySelector('.body').style.flex='1'}});
+    const a5=$('psize').value==='A5';
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:a5?'a5':'a4',compress:true,encryption:{userPassword:'',ownerPassword:crypto.randomUUID(),userPermissions:['print']}});
+    const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),f=Math.min(W/canvas.width,H/canvas.height);
+    pdf.addImage(canvas.toDataURL('image/jpeg',.92),'JPEG',(W-canvas.width*f)/2,0,canvas.width*f,canvas.height*f);
+    pdf.save('Rx-'+String(r.pid).replace(/[^\w-]/g,'')+'-'+r.date.replace(/\//g,'-')+'.pdf');say('Locked PDF saved.')}
+  catch(e){say('PDF was not created. Connect to the internet once and try again.')}
+  b.disabled=false},'main');
+b.id='lockpdf';b.type='button';b.hidden=!!(current&&current.draft);pr.after(' ',b);
+})();
+</script>
+<script>
+/* ===== Old Bangla values, duplicates, offline ===== */
+(()=>{
+if(!document.querySelector('nav'))return;
+/* records saved earlier hold Bangla sex and event types: show them in English */
+const OLD={'\u09ae\u09b9\u09bf\u09b2\u09be':'Female','\u09aa\u09c1\u09b0\u09c1\u09b7':'Male','\u0985\u09a8\u09cd\u09af\u09be\u09a8\u09cd\u09af':'Other',
+'\u09a6\u09c0\u09b0\u09cd\u0998\u09ae\u09c7\u09af\u09bc\u09be\u09a6\u09bf \u09b0\u09cb\u0997':'Long-term illness','\u0985\u09aa\u09be\u09b0\u09c7\u09b6\u09a8':'Operation','\u09b9\u09be\u09b8\u09aa\u09be\u09a4\u09be\u09b2\u09c7 \u09ad\u09b0\u09cd\u09a4\u09bf':'Hospital admission','\u099f\u09bf\u0995\u09be':'Vaccine','\u0985\u09a8\u09cd\u09af\u09be\u09a8\u09cd\u09af ':'Other'};
+const OLDN=new Map(Object.entries(OLD).map(([k,v])=>[k.normalize(),v])),en=v=>v&&OLDN.get(v.normalize())||v;
+const baseLoaded=loaded;loaded=function(items){for(const x of items){if(x.sex)x.sex=en(x.sex);if(x.type==='event')x.kind=en(x.kind)}baseLoaded(items);dupCard()};
+
+/* ---- duplicate patients ---- */
+const nameKey=s=>norm(s).replace(/^((mrs?|ms|mst|md|dr)\b\.?|\u09ae\u09cb\u099b\u09be\u0983|\u09ae\u09cb\u0983|\u09a1\u09be\u0983)\s*/g,'').replace(/[^\p{L}\p{M} ]/gu,'').replace(/\s+/g,' ').trim();
+const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const sameName=(a,b)=>{a=nameKey(a);b=nameKey(b);if(!a||!b)return false;if(dist(a,b)<=Math.floor(Math.max(a.length,b.length)/6))return true;
+  const x=a.split(' '),y=b.split(' ');return x[0]===y[0]&&(x.length===1||y.length===1)};
+const nearAge=(a,b)=>{const x=parseInt(norm(a),10),y=parseInt(norm(b),10);return!x||!y||Math.abs(x-y)<=3};
+const likely=(a,b)=>{if(!nearAge(a.age,b.age)||!sameName(a.name,b.name))return false;
+  if(a.sex&&b.sex&&a.sex!==b.sex)return false;
+  const p=phoneKey(a.phone),q=phoneKey(b.phone);if(p&&p===q)return true;
+  return nameKey(a.name)===nameKey(b.name)&&!!a.age&&!!b.age&&(!p||!q||(p.length===q.length&&[...p].filter((c,i)=>c!==q[i]).length<=1))};
+const people=()=>{const m=new Map();for(const r of rx){const o=m.get(r.pid)||{...r,visits:0};if(!r.replaced)o.visits++;m.set(r.pid,o)}return[...m.values()]};
+const pairs=()=>{const a=people(),out=[];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const x=a[i],y=a[j];
+  if((patient(x.pid).notDup||[]).includes(y.pid)||(patient(y.pid).notDup||[]).includes(x.pid))continue;if(likely(x,y))out.push([x,y])}return out};
+const line=p=>[p.name,p.pid,p.age&&p.age+' yrs',p.sex,p.phone,p.visits+' visit(s), last '+p.date].filter(Boolean).join(' • ');
+const dialog=title=>{const o=el('div',null,'ask noprint'),c=el('div',null,'card');c.append(el('h2',title));o.append(c);document.body.append(o);return[o,c]};
+async function merge(from,to){
+  if(!navigator.onLine||pending())return say('Merging needs internet and no records waiting to sync.');
+  const all=store.all(),mine=all.filter(x=>x.pid===from&&x.type!=='patient');
+  if(mine.some(x=>x.type==='report'&&!x.img))return say('Reload the app once, then merge.');
+  if(!confirm('Merge '+from+' into '+to+'? '+mine.length+' record(s) will move. This cannot be undone automatically. Take a backup first if unsure.'))return;
+  try{for(const x of mine){await store.put(keyOf(x),{...x,pid:to});if(pending())throw Error('offline')}
+    const a=patient(from),c=patient(to),m={...a};for(const[k,v]of Object.entries(c))if(v)m[k]=v;
+    if(a.allergy&&c.allergy&&a.allergy!==c.allergy)m.allergy=c.allergy+', '+a.allergy;
+    m.aliases=[...new Set([...(c.aliases||[]),...(a.aliases||[]),from])];
+    await store.put('pt:'+to,{...m,type:'patient',id:'pt:'+to,pid:to});
+    if(a.id)await store.del(a.id);
+    dupCard();list();say('Records merged into '+to+'.')}
+  catch(e){say('Merge did not finish. Open it again when online to complete it.')}}
+function review(){const[o,c]=dialog('Possible duplicate patients');
+  for(const[x,y]of pairs().slice(0,20)){const d=el('div',null,'tl');d.append(el('div',line(x)),el('div',line(y)));
+    const a=el('div',null,'acts');
+    a.append(btn('Keep '+x.pid,()=>{o.remove();merge(y.pid,x.pid)}),btn('Keep '+y.pid,()=>{o.remove();merge(x.pid,y.pid)}),
+      btn('Different people',async()=>{const p=patient(x.pid);try{await store.put('pt:'+x.pid,{...p,type:'patient',id:'pt:'+x.pid,pid:x.pid,notDup:[...(p.notDup||[]),y.pid]});d.remove();dupCard()}catch(e){say('Not saved.')}}));
+    d.append(a);c.append(d)}
+  c.append(btn('Close',()=>o.remove(),'main'))}
+const box=el('div');$('list').before(box);
+function dupCard(){box.textContent='';if(!store)return;const n=pairs().length;if(!n)return;
+  const c=el('div',null,'card dupbox');c.append(el('b','⚠ '+n+' possible duplicate registration(s) '),btn('Review',review));box.append(c)}
+const issue=$('save').onclick;
+$('save').onclick=async()=>{const r=collect();
+  if(r.pid||!r.name||!r.meds.length)return issue();
+  const hits=people().filter(p=>likely(r,p)).slice(0,5);if(!hits.length)return issue();
+  const[o,c]=dialog('This patient may already be registered');
+  for(const p of hits){const d=el('div',null,'row');d.append(el('span',line(p)),btn('Use this ID',()=>{o.remove();$('pid').value=p.pid;allergyNote();
+      const a=patient(p.pid).allergy;if(a)return say('This patient has an allergy: '+a+'. Check the medicines, then press Issue again.');issue()},'main'));c.append(d)}
+  c.append(btn('Register as new patient',()=>{o.remove();issue()}),' ',btn('Cancel',()=>o.remove()))};
+/* an ID printed before a merge still opens the record */
+const baseOpen=openId;openId=function(id){const p=patients.find(p=>(p.aliases||[]).some(a=>norm(a)===norm(id)));return baseOpen(p?p.pid:id)};
+
+/* ---- offline ---- */
+const net=el('div',null,'noprint'),label=el('span');net.id='net';net.hidden=true;
+net.append(label,btn('Sync now',()=>flush(true)));$('app').prepend(net);
+function status(){const n=pending(),off=!navigator.onLine;net.hidden=!off&&!n;
+  label.textContent=(off?'Offline. You can still issue prescriptions.':'Online.')+(n?' Waiting to sync: '+n:'');net.lastChild.hidden=off||!n}
+async function flush(loud){if(window.SB&&navigator.onLine&&pending()){await sync(window.SB);if(loud)say(pending()?'Some records were not sent. Log in again if this continues.':'All records synced.')}status()}
+addEventListener('online',status);addEventListener('offline',status);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()});
+setInterval(flush,20000);status();
+/* unsaved form survives a reload */
+const snap=()=>{if(!document.body.classList.contains('in')||editing||$('write').hidden)return;const r=collect();
+  try{r.name||r.cc||r.meds.length?localStorage.setItem('rx-draft',JSON.stringify(r)):localStorage.removeItem('rx-draft')}catch(e){}};
+let timer;for(const t of['input','change','click'])$('write').addEventListener(t,()=>{clearTimeout(timer);timer=setTimeout(snap,300)});
+const baseFill=fill;fill=function(r,keep){baseFill(r,keep);if(!keep&&!Object.keys(r).length){clearTimeout(timer);try{localStorage.removeItem('rx-draft')}catch(e){}}};
+$('clear').onclick=()=>fill({});
+const wait=setInterval(()=>{if(!document.body.classList.contains('in'))return;clearInterval(wait);
+  const d=read('rx-draft',null);if(d&&!$('name').value){fill(d);say('Your unsaved prescription was restored in New Rx.')}},600);
+})();
+</script>
+<style>
+.hc{max-width:400px;margin:0 auto 12px;border-radius:14px;overflow:hidden;background:#fff;color:#10243a;border:1px solid #ccd6de;box-shadow:0 10px 26px -14px #0007;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hc header{display:flex;justify-content:space-between;gap:8px;background:linear-gradient(120deg,#1e2a78,#3b4bb8);color:#fff;padding:10px 14px;font-weight:700}.hc header{align-items:center}.hc header b{font-size:17px;letter-spacing:.04em;text-transform:uppercase}.hc header span{font-size:12px;white-space:nowrap}.ok{text-align:center;margin:0 0 12px;font-weight:700;font-size:1.3rem;color:#15803d}.ok i{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 6px;border-radius:50%;background:#16a34a;color:#fff;font-style:normal;font-size:40px}.ok.no{color:#b91c1c}.ok.no i{background:#dc2626}
+.hc .in{display:grid;grid-template-columns:68px minmax(0,1fr) 92px;gap:10px;padding:12px;font-size:12px;overflow-wrap:anywhere}
+.hc .ph{width:68px;height:80px;object-fit:cover;border-radius:8px;background:#e8eefb;display:grid;place-items:center;font-size:22px;font-weight:700;color:#3b4bb8}
+.hc .in img:last-child{width:92px;height:92px}.hc .al{background:#fde8e8;color:#8a1c1c;font-weight:700;padding:6px 14px;font-size:12px}
+.hc footer{font-size:10px;text-align:center;color:#52677a;padding:6px;border-top:1px solid #e3e8f0}
+</style>
+<script>
+/* ===== Digital health card with end-to-end encrypted sharing ===== */
+(()=>{
+const b64=u=>btoa(Array.from(u,c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const qrImage=(text,size)=>{const i=el('img');if(window.qrcode){const q=qrcode(0,'M');q.addData(text);q.make();i.src=q.createDataURL(size||4,4)}i.alt='QR code';return i};
+function healthCard(d,qrText){const c=el('div',null,'hc'),h=el('header');h.append(el('b','Digital Health Card'),el('span','ID '+d.pid));
+  const box=el('div',null,'in');let ph;if(/^data:image\//.test(d.photo||'')){ph=el('img',null,'ph');ph.src=d.photo}else ph=el('div',(d.name||'?').slice(0,1).toUpperCase(),'ph');
+  const sex={Female:'F',Male:'M'}[d.sex]||d.sex,info=el('div');info.append(el('b',d.name),el('div','Age: '+(d.age||'-')+' / Sex: '+(sex||'-')));
+  for(const[k,v]of[['Blood group',d.blood],['Mobile',d.phone],['Emergency',d.ec]])info.append(el('div',k+': '+(v||'Not recorded')));
+  box.append(ph,info);if(qrText)box.append(qrImage(qrText));
+  c.append(h,box,el('div','⚠ Allergy: '+(d.allergy||'None recorded'),'al'),el('footer','Issued by: '+(d.doctor[0]||'Doctor')+' (CLINICA)'));return c}
+window.healthCard=healthCard;
+
+/* ---- public view of a shared card ---- */
+if(location.hash.startsWith('#c=')){
+  const P=$('paper');document.querySelectorAll('#view>.noprint,#langbtn').forEach(e=>e.remove());
+  $('title').textContent='Card verification';$('sub').textContent='';say('Checking…');
+  const verdict=ok=>{const v=el('div',null,'ok'+(ok?'':' no'));v.append(el('i',ok?'✓':'✗'),el('div',ok?'Verified · Valid card':'Not valid: expired or withdrawn'));return v};
+  (async()=>{const[id,key]=location.hash.slice(3).split('.');
+    const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/open_rx_card',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({share:id,agent:navigator.userAgent})});
+    if(!r.ok)throw Error('server');const blob=await r.json();P.textContent='';
+    if(!blob){P.append(verdict(false));return say('')}
+    const[iv,data]=blob.split('.').map(unb64),k=await crypto.subtle.importKey('raw',unb64(key),'AES-GCM',false,['decrypt']);
+    const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,data)));
+    P.append(verdict(true),healthCard(d));say('')})().catch(()=>say('Could not check the card. Check the link and the internet.'));
+  return}
+if(!document.querySelector('nav'))return;
+
+/* ---- owner side ---- */
+const api=async(path,opt={})=>{const s=await makeClient(SUPABASE_URL,SUPABASE_KEY).session();if(!s)throw Error('login');
+  const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+s.access,'Content-Type':'application/json',...opt.headers}});
+  if(!r.ok)throw Error(r.status===404?'setup':'HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null};
+const fail=e=>e.message==='setup'?'Run card-setup.sql in Supabase first.':'Failed. Check the internet and try again.';
+function snapshot(pid){const x=rx.find(r=>r.pid===pid&&!r.replaced)||rx.find(r=>r.pid===pid),p=patient(pid);
+  return{pid,name:x.name,age:x.age,sex:x.sex,phone:x.phone,blood:p.blood,allergy:p.allergy,photo:p.photo,ec:[p.ecName,p.ecPhone].filter(Boolean).join(' '),
+    doctor:String(doctor.en||doctor.info||'').split('\n').filter(Boolean).slice(0,1)}}
+const FOREVER='9999-12-31T00:00:00.000Z';
+const urlOf=c=>PUBLIC_URL+'#c='+c.id+'.'+c.key;
+async function seal(pid,keyText){const iv=crypto.getRandomValues(new Uint8Array(12)),k=await crypto.subtle.importKey('raw',unb64(keyText),'AES-GCM',false,['encrypt']);
+  return b64(iv)+'.'+b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(snapshot(pid))))))}
+/* same card, same QR: issuing again only changes the expiry date and refreshes the details */
+async function issue(pid,until){const card=patient(pid).card||{id:crypto.randomUUID(),key:b64(crypto.getRandomValues(new Uint8Array(32)))};
+  const row={data:await seal(pid,card.key),expires_at:until,revoked:false},back={Prefer:'return=representation'};
+  const done=await api('rx_card_links?id=eq.'+card.id,{method:'PATCH',headers:back,body:JSON.stringify(row)});
+  if(!done.length)await api('rx_card_links',{method:'POST',body:JSON.stringify({id:card.id,pid,...row})});
+  if(!patient(pid).card)await store.put('pt:'+pid,{...patient(pid),type:'patient',id:'pt:'+pid,pid,card})}
+function panel(body,pid){body.textContent='';const card=patient(pid).card;
+  const print1=node=>{node.classList.add('po');document.body.classList.add('only');onafterprint=()=>{document.body.classList.remove('only');node.classList.remove('po')};print()};
+  const face=healthCard(snapshot(pid),card&&urlOf(card));body.append(face);
+  if(card)body.append(btn('Print card',()=>print1(face),'main'),' ',btn('Copy link',()=>navigator.clipboard?.writeText(urlOf(card)).then(()=>say('Link copied.'))));
+  const box=el('div',null,'card'),state=el('div',card?'Checking status…':'Not issued yet. Issue the card to get its QR code.'),sel=el('select'),lab=el('label','Valid for');
+  box.append(el('h2',card?'Renew card':'Issue card'),state);
+  for(const[v,t]of[['month','1 month'],['year','1 year'],['forever','Unlimited'],['custom','Custom date']]){const o=el('option',t);o.value=v;sel.append(o)}lab.append(sel);
+  const date=el('input'),dl=el('label','Valid until');date.type='date';dl.append(date);dl.hidden=true;sel.onchange=()=>dl.hidden=sel.value!=='custom';
+  const cl=el('label'),consent=el('input');consent.type='checkbox';consent.style.width='auto';consent.checked=!!card;cl.append(consent,' The patient agrees that anyone who scans the card can see these details');
+  const go=btn(card?'Renew':'Issue card',async()=>{if(!consent.checked)return say('Get the patient’s agreement first.');
+    let until=FOREVER;const d=new Date();
+    if(sel.value==='month'){d.setMonth(d.getMonth()+1);until=d.toISOString()}
+    if(sel.value==='year'){d.setFullYear(d.getFullYear()+1);until=d.toISOString()}
+    if(sel.value==='custom'){const t=new Date(date.value+'T23:59:59');if(!date.value||t<new Date())return say('Choose a future date.');until=t.toISOString()}
+    go.disabled=true;try{await issue(pid,until);say(card?'Card renewed.':'Card issued.');panel(body,pid)}catch(e){say(fail(e))}go.disabled=false},'main');
+  box.append(lab,dl,cl,go);body.append(box);
+  if(!card)return;
+  const log=el('div',null,'card'),list=el('div');log.append(el('h2','Scan log'),list);body.append(log);
+  const when=t=>new Date(t).toLocaleString('en-GB');
+  (async()=>{try{const data=await api('rx_card_links?select=expires_at,revoked,rx_card_opens(at,agent)&id=eq.'+card.id),s=data[0];
+    if(!s){state.textContent='Not found on the server. Press Renew.';return}
+    const live=!s.revoked&&new Date(s.expires_at)>new Date();
+    state.textContent=s.revoked?'✗ Withdrawn':!live?'✗ Expired on '+when(s.expires_at):s.expires_at.startsWith('9999')?'✓ Active, unlimited':'✓ Active until '+when(s.expires_at);
+    for(const v of s.rx_card_opens.sort((a,b)=>b.at.localeCompare(a.at)).slice(0,10))list.append(el('div',when(v.at)+' • '+(/Android/.test(v.agent)?'Android':/iPhone|iPad/.test(v.agent)?'iPhone/iPad':'Computer'),'meta'));
+    if(!list.children.length)list.textContent='No scans yet.';
+    if(live)box.append(' ',btn('Withdraw card',async()=>{if(!confirm('Withdraw this card?'))return;try{await api('rx_card_links?id=eq.'+card.id,{method:'PATCH',body:JSON.stringify({revoked:true})});panel(body,pid)}catch(e){say(fail(e))}}));
+    /* keep the public copy up to date without touching the expiry date */
+    await api('rx_card_links?id=eq.'+card.id,{method:'PATCH',body:JSON.stringify({data:await seal(pid,card.key)})})}
+    catch(e){state.textContent=fail(e)}})()}
+const base=profile;profile=function(pid){base(pid);const body=$('prof').querySelector('.pbody');if(ptab===5&&body&&store)panel(body,pid)};
+})();
+</script>
+</body>
+</html>
